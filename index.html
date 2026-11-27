@@ -51,13 +51,13 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-400">
   <!-- App Shell -->
-  <div id="app" class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+  <div id="app" class="min-h-screen flex">
     <!-- Mobile Backdrop -->
     <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white dark:bg-[#111625] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200">
-      <!-- Top Brand & Expand/Collapse -->
+      <!-- Top Brand & Navigation -->
       <div>
         <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800/70">
           <div class="flex items-center gap-3 min-w-0">
@@ -101,7 +101,7 @@
       <div class="p-3 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2">
         <div class="sidebar-label px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span>Origen de datos</span>
+            <span>Origen datos</span>
             <span id="dataSourceBadge" class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               Mock / Base
@@ -118,10 +118,10 @@
           class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition"
         >
           <span class="flex items-center gap-2.5">
-            <svg id="sunIcon" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg id="sunIcon" class="w-4 h-4 text-amber-500 hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg id="moonIcon" class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg id="moonIcon" class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
             <span id="themeText" class="sidebar-label">Modo Oscuro</span>
@@ -151,7 +151,7 @@
           <div class="min-w-0">
             <h1 id="pageTitle" class="text-base sm:text-lg font-bold tracking-tight truncate">Dashboard</h1>
             <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">
-              Control de Proyectos Outside — Consultoría estratégica &amp; ejecución
+              Control de Proyectos Outside · Estrategia, Lealtad, Suscripciones y Márgenes
             </p>
           </div>
         </div>
@@ -183,11 +183,11 @@
         </div>
       </header>
 
-      <!-- Global Filter Bar & Live Connection Strip -->
+      <!-- Live Connection & Global Filter Bar -->
       <div class="px-4 sm:px-6 pt-4 space-y-3">
         <!-- Apps Script Web App URL Bar -->
-        <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3 sm:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
             <span class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
               Web App doGet
             </span>
@@ -216,73 +216,60 @@
           </div>
         </div>
 
-        <!-- Multi-Criteria Filters -->
-        <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-              </svg>
-              <span>Filtros Globales</span>
-              <span id="activeFilterCount" class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                Todos los registros
-              </span>
-            </div>
-            <button
-              type="button"
-              onclick="clearFilters()"
-              class="text-xs font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition"
-            >
-              Limpiar filtros
-            </button>
+        <!-- Global Filters -->
+        <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3 flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span>Filtros</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5">
-            <!-- Search -->
-            <div class="relative">
-              <input
-                id="filterSearch"
-                type="text"
-                oninput="applyFilters()"
-                placeholder="Buscar proyecto, cliente o doc..."
-                class="w-full text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-              />
-            </div>
+          <input
+            id="filterSearch"
+            type="text"
+            oninput="applyFilters()"
+            placeholder="Buscar iniciativa, cliente o documento..."
+            class="flex-1 min-w-[180px] text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          />
 
-            <!-- Cliente -->
-            <select id="filterCliente" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="">Cliente: Todos</option>
-            </select>
+          <select id="filterCliente" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100">
+            <option value="">Todos los Clientes</option>
+          </select>
 
-            <!-- Etapa Framework Outside -->
-            <select id="filterEtapa" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="">Etapa: Todas</option>
-              <option value="Conocer">Conocer</option>
-              <option value="Diseñar">Diseñar</option>
-              <option value="Activar">Activar</option>
-              <option value="Medir">Medir</option>
-            </select>
+          <select id="filterEtapa" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100">
+            <option value="">Todas las Etapas</option>
+            <option value="Conocer">Conocer</option>
+            <option value="Diseñar">Diseñar</option>
+            <option value="Activar">Activar</option>
+            <option value="Medir">Medir</option>
+          </select>
 
-            <!-- Estado Solicitud -->
-            <select id="filterEstado" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="">Estado: Todos</option>
-              <option value="En Ejecución">En Ejecución</option>
-              <option value="Propuesta Enviada">Propuesta Enviada</option>
-              <option value="En Negociación">En Negociación</option>
-              <option value="En Revisión Cliente">En Revisión Cliente</option>
-              <option value="Lead / Descubrimiento">Lead / Descubrimiento</option>
-              <option value="Levantamiento">Levantamiento</option>
-              <option value="En Pausa">En Pausa</option>
-              <option value="Cerrado">Cerrado</option>
-            </select>
+          <select id="filterEstado" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100">
+            <option value="">Todos los Estados</option>
+            <option value="En Ejecución">En Ejecución</option>
+            <option value="Propuesta Enviada">Propuesta Enviada</option>
+            <option value="En Negociación">En Negociación</option>
+            <option value="En Revisión Cliente">En Revisión Cliente</option>
+            <option value="Lead / Descubrimiento">Lead / Descubrimiento</option>
+            <option value="Levantamiento">Levantamiento</option>
+            <option value="En Pausa">En Pausa</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
 
-            <!-- Responsable Outside -->
-            <select id="filterResponsable" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
-              <option value="">Responsable: Todos</option>
-              <option value="Christian Díaz">Christian Díaz</option>
-              <option value="Ricardo Herrera">Ricardo Herrera</option>
-            </select>
-          </div>
+          <select id="filterResponsable" onchange="applyFilters()" class="text-xs bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100">
+            <option value="">Todos los Responsables</option>
+            <option value="Christian Díaz">Christian Díaz</option>
+            <option value="Ricardo Herrera">Ricardo Herrera</option>
+          </select>
+
+          <button
+            type="button"
+            onclick="clearFilters()"
+            class="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Limpiar
+          </button>
         </div>
       </div>
 
@@ -466,12 +453,12 @@
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre Iniciativa / Solicitud *</label>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre de la Iniciativa / Proyecto *</label>
           <input
             id="newProyIniciativa"
             type="text"
             required
-            placeholder="Ej: Diseño Programa de Lealtad & Suscripción"
+            placeholder="Ej: Diseño Programa de Lealtad y Beneficios"
             class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
         </div>
@@ -494,7 +481,6 @@
               <option value="En Negociación">En Negociación</option>
               <option value="En Ejecución">En Ejecución</option>
               <option value="En Revisión Cliente">En Revisión Cliente</option>
-              <option value="Levantamiento">Levantamiento</option>
             </select>
           </div>
           <div>
@@ -507,7 +493,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
             <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Honorarios (CLP)</label>
             <input
@@ -515,12 +501,12 @@
               type="number"
               min="0"
               step="100000"
-              placeholder="20000000"
+              placeholder="18500000"
               class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100"
             />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">% Avance</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">% Avance Inicial</label>
             <input
               id="newProyAvance"
               type="number"
@@ -531,34 +517,25 @@
             />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Entrega Comprometida</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Fecha Entrega</label>
             <input
               id="newProyFechaEntrega"
               type="date"
               class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100"
             />
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Responsable</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Socio Responsable</label>
             <select id="newProyResponsable" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100">
               <option value="Christian Díaz">Christian Díaz</option>
               <option value="Ricardo Herrera">Ricardo Herrera</option>
             </select>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Próximo Paso</label>
-            <input
-              id="newProyProximoPaso"
-              type="text"
-              placeholder="Ej: Agendar sesión de descubrimiento con sponsor"
-              class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Enlace Carpeta Google Drive</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Carpeta Google Drive (URL opcional)</label>
             <input
               id="newProyDriveUrl"
               type="url"
@@ -566,6 +543,16 @@
               class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100"
             />
           </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Próximo Paso Inmediato</label>
+          <input
+            id="newProyProximoPaso"
+            type="text"
+            placeholder="Ej: Agendar sesión de levantamiento y enviar alcance preliminar"
+            class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-900 dark:text-slate-100"
+          />
         </div>
 
         <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
@@ -584,14 +571,14 @@
     </div>
   </div>
 
-  <!-- Drawer Lateral Detalle y Edición Rápida de Proyecto -->
-  <div id="proyectoDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex justify-end">
+  <!-- Drawer Detalle & Edición Rápida de Proyecto (doPost updateProyecto) -->
+  <div id="proyectoDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex justify-end">
     <div class="w-full max-w-xl h-full bg-white dark:bg-[#111625] border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span id="drawerProyId" class="font-mono text-xs font-bold text-indigo-500">PRJ-001</span>
-            <span id="drawerProyCliente" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+            <span id="drawerProyCliente" class="text-xs text-slate-500 dark:text-slate-400 truncate">Cliente</span>
           </div>
           <h3 id="drawerProyTitulo" class="text-base font-bold truncate mt-0.5">Detalle Proyecto</h3>
         </div>
@@ -603,46 +590,43 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
-        <!-- Edición Rápida POST -->
-        <form id="editProyectoForm" onsubmit="submitUpdateProyecto(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <form id="updateProyectoForm" onsubmit="submitUpdateProyecto(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+          <input type="hidden" id="editProyId" />
           <div class="flex items-center justify-between">
-            <span class="font-bold uppercase tracking-wider text-[11px] text-indigo-500">Actualización Rápida (doPost)</span>
+            <span class="font-bold uppercase tracking-wider text-[11px] text-indigo-500">Edición Rápida (POST)</span>
             <span id="drawerSyncStatus" class="text-[11px] text-slate-400"></span>
           </div>
-          <input type="hidden" id="editProyId" />
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold mb-1">Etapa Framework</label>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Etapa Framework</label>
               <select id="editProyEtapa" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2">
-                <option value="Conocer">Etapa 1: Conocer</option>
-                <option value="Diseñar">Etapa 2: Diseñar</option>
-                <option value="Activar">Etapa 3: Activar</option>
-                <option value="Medir">Etapa 4: Medir</option>
+                <option value="Conocer">Conocer</option>
+                <option value="Diseñar">Diseñar</option>
+                <option value="Activar">Activar</option>
+                <option value="Medir">Medir</option>
               </select>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Estado Solicitud</label>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Estado Solicitud</label>
               <select id="editProyEstado" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2">
                 <option value="Lead / Descubrimiento">Lead / Descubrimiento</option>
                 <option value="Propuesta Enviada">Propuesta Enviada</option>
                 <option value="En Negociación">En Negociación</option>
                 <option value="En Ejecución">En Ejecución</option>
                 <option value="En Revisión Cliente">En Revisión Cliente</option>
-                <option value="Levantamiento">Levantamiento</option>
-                <option value="En Pausa">En Pausa</option>
-                <option value="Cerrado">Cerrado</option>
+                <option value="Cerrado / Entregado">Cerrado / Entregado</option>
               </select>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block font-semibold mb-1">% Avance</label>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">% Avance</label>
               <input id="editProyAvance" type="number" min="0" max="100" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2" />
             </div>
             <div>
-              <label class="block font-semibold mb-1">Prioridad</label>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Prioridad</label>
               <select id="editProyPrioridad" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2">
                 <option value="Alta">Alta</option>
                 <option value="Media">Media</option>
@@ -650,38 +634,35 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Entrega Comprometida</label>
+              <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Fecha Entrega</label>
               <input id="editProyFechaEntrega" type="date" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2" />
             </div>
           </div>
 
           <div>
-            <label class="block font-semibold mb-1">Próximo Paso</label>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Próximo Paso</label>
             <input id="editProyProximoPaso" type="text" class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2" />
           </div>
 
           <div class="flex justify-end">
-            <button id="submitUpdateProyectoBtn" type="submit" class="px-3.5 py-2 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            <button id="submitUpdateProyectoBtn" type="submit" class="px-4 py-2 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
               Actualizar Proyecto
             </button>
           </div>
         </form>
 
-        <!-- Radar Gmail Resumen -->
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Último Resumen Radar Gmail</div>
-          <div id="drawerProyResumen" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 leading-relaxed text-slate-700 dark:text-slate-200"></div>
+        <div class="space-y-2">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-slate-400">Último Resumen Radar Gmail (Motor 2)</div>
+          <p id="drawerProyResumen" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 leading-relaxed text-slate-700 dark:text-slate-200"></p>
         </div>
 
-        <!-- Documentos Asociados -->
         <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Documentos &amp; Respaldos Vinculados</div>
+          <div class="font-bold uppercase tracking-wider text-[11px] text-slate-400">Entregables &amp; Respaldos Asociados</div>
           <div id="drawerProyDocs" class="space-y-2"></div>
         </div>
 
-        <!-- Hitos Asociados -->
         <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hitos &amp; Agenda del Proyecto</div>
+          <div class="font-bold uppercase tracking-wider text-[11px] text-slate-400">Hitos Programados</div>
           <div id="drawerProyHitos" class="space-y-2"></div>
         </div>
       </div>
@@ -2093,9 +2074,9 @@
             type="button"
             onclick="selectView('${item.id}')"
             title="${item.label}"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+            class="w-full flex items-center ${state.sidebarCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} py-2.5 rounded-xl text-xs font-semibold transition ${
               active
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
             }"
           >
@@ -2128,7 +2109,7 @@
         ...(state.data.clientes || []).map(c => c.empresa)
       ].filter(Boolean))).sort();
 
-      select.innerHTML = `<option value="">Cliente: Todos</option>` + clients.map(c =>
+      select.innerHTML = `<option value="">Todos los Clientes</option>` + clients.map(c =>
         `<option value="${escapeHtml(c)}" ${c === currentVal ? 'selected' : ''}>${escapeHtml(c)}</option>`
       ).join('');
     }
@@ -2139,16 +2120,6 @@
       state.filters.etapa = document.getElementById('filterEtapa').value || '';
       state.filters.estado = document.getElementById('filterEstado').value || '';
       state.filters.responsable = document.getElementById('filterResponsable').value || '';
-
-      const activeList = [];
-      if (state.filters.cliente) activeList.push(state.filters.cliente);
-      if (state.filters.etapa) activeList.push(state.filters.etapa);
-      if (state.filters.estado) activeList.push(state.filters.estado);
-      if (state.filters.responsable) activeList.push(state.filters.responsable);
-      if (state.filters.search) activeList.push(`"${state.filters.search}"`);
-
-      const badge = document.getElementById('activeFilterCount');
-      badge.textContent = activeList.length ? `${activeList.length} filtro(s): ${activeList.join(' · ')}` : 'Todos los registros';
 
       renderCurrentView();
     }
