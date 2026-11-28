@@ -98,67 +98,67 @@
 
     <!-- Contenido Principal -->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- Encabezado -->
-      <header class="sticky top-0 z-20 min-h-[73px] flex items-center bg-white/85 dark:bg-[#090d16]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 py-3">
-        <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="openMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h1 id="pageTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Dashboard Ejecutivo</h1>
-                <span id="mobileSyncBadge" class="lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-500">Demo</span>
+      <!-- Encabezado + Barra de Filtros Sticky -->
+      <div class="sticky top-0 z-20 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm shadow-slate-900/[0.03] dark:shadow-black/20">
+        <!-- Encabezado -->
+        <header class="min-h-[73px] flex items-center border-b border-slate-200/70 dark:border-slate-800/70 px-4 sm:px-6 py-3">
+          <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="openMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h1 id="pageTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Dashboard Ejecutivo</h1>
+                  <span id="mobileSyncBadge" class="lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-500">Demo</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Control de Proyectos Outside · Estrategia, Lealtad, Suscripciones y Márgenes</p>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Control de Proyectos Outside · Estrategia, Lealtad, Suscripciones y Márgenes</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="syncFromAppsScript(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-600/25 transition">
+                <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Sincronizar</span>
+              </button>
             </div>
           </div>
+        </header>
 
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="syncFromAppsScript(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-600/25 transition">
-              <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Sincronizar</span>
+        <!-- Barra de Filtros Globales en Cascada (siempre visible al hacer scroll) -->
+        <div id="globalFiltersBar" class="px-4 sm:px-6 py-2 sm:py-2.5 bg-slate-50/80 dark:bg-[#0d1220]/80">
+          <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 pr-1 shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>Filtros</span>
+            </span>
+            <select id="filterCliente" onchange="onFilterChange('cliente')" aria-label="Filtrar por Cliente" class="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs max-w-[190px] truncate focus:outline-none focus:border-indigo-500 transition">
+              <option value="">Todos los Clientes</option>
+            </select>
+            <select id="filterProyecto" onchange="onFilterChange('proyecto')" aria-label="Filtrar por Proyecto" class="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs max-w-[230px] truncate focus:outline-none focus:border-indigo-500 transition">
+              <option value="">Todos los Proyectos</option>
+            </select>
+            <select id="filterEstado" onchange="onFilterChange('estado')" aria-label="Filtrar por Estado" class="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs max-w-[185px] truncate focus:outline-none focus:border-indigo-500 transition">
+              <option value="">Todos los Estados</option>
+            </select>
+            <select id="filterResponsable" onchange="onFilterChange('responsable')" aria-label="Filtrar por Responsable" class="rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs max-w-[195px] truncate focus:outline-none focus:border-indigo-500 transition">
+              <option value="">Todos los Responsables</option>
+            </select>
+            <input id="globalSearchInput" oninput="onGlobalSearchInput()" type="text" placeholder="Buscar iniciativa, cliente o documento..." class="flex-1 min-w-[160px] rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500 transition" />
+            <button type="button" onclick="resetFilters()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Limpiar</span>
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <!-- Barra de Filtros + Contenido -->
+      <!-- Contenido -->
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
-        <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3 flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-1.5">Filtros</span>
-          <input id="globalSearchInput" oninput="onGlobalSearchInput()" type="text" placeholder="Buscar iniciativa, cliente o documento..." class="flex-1 min-w-[180px] rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
-          <select id="filterCliente" onchange="applyFilters()" class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs">
-            <option value="">Todos los Clientes</option>
-          </select>
-          <select id="filterEtapa" onchange="applyFilters()" class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs">
-            <option value="">Todas las Etapas</option>
-            <option value="Conocer">Etapa 1: Conocer</option>
-            <option value="Diseñar">Etapa 2: Diseñar</option>
-            <option value="Activar">Etapa 3: Activar</option>
-            <option value="Medir">Etapa 4: Medir</option>
-          </select>
-          <select id="filterEstado" onchange="applyFilters()" class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs">
-            <option value="">Todos los Estados</option>
-            <option value="Lead">Lead / Descubrimiento</option>
-            <option value="Propuesta">Propuesta Enviada</option>
-            <option value="Negociación">En Negociación</option>
-            <option value="Ejecución">En Ejecución</option>
-            <option value="Revisión">En Revisión</option>
-            <option value="Cerrado">Cerrado</option>
-          </select>
-          <select id="filterResponsable" onchange="applyFilters()" class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs">
-            <option value="">Todos los Responsables</option>
-            <option value="Christian">Christian Díaz</option>
-            <option value="Ricardo">Ricardo Herrera</option>
-          </select>
-          <button type="button" onclick="resetFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Limpiar</button>
-        </div>
-
         <div id="toastBanner" class="hidden">
           <span id="toastMessage"></span>
           <button type="button" onclick="hideToast()" class="font-bold opacity-75 hover:opacity-100" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1232,7 +1232,7 @@
       filters: {
         search: '',
         cliente: '',
-        etapa: '',
+        proyecto: '',
         estado: '',
         responsable: ''
       }
@@ -1415,52 +1415,236 @@
     }
 
     // =========================================================================
-    // FILTROS GLOBALES Y ESTADOS DE NEGOCIO
+    // FILTROS GLOBALES EN CASCADA (Cliente → Proyecto → Estados → Responsables)
     // =========================================================================
+    const PROJECT_STATUS_ORDER = [
+      'Lead / Descubrimiento',
+      'Propuesta Enviada',
+      'En Negociación',
+      'En Ejecución',
+      'En Revisión',
+      'Cerrado'
+    ];
+
+    function normalizeRespName(raw) {
+      return String(raw || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+    }
+
+    function extractProjectKey(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      return s.split('·')[0].trim();
+    }
+
+    function getProjectFilterKey(p) {
+      return String(p?.id || p?.iniciativa || '').trim();
+    }
+
+    function formatProjectOptionLabel(p) {
+      const id = String(p?.id || '').trim();
+      const ini = String(p?.iniciativa || '').trim();
+      if (id && ini) {
+        const shortIni = ini.length > 36 ? ini.slice(0, 35).trimEnd() + '…' : ini;
+        return `${id} · ${shortIni}`;
+      }
+      return id || ini || 'Proyecto';
+    }
+
+    function findProyectoByKey(key) {
+      const target = String(key || '').trim().toLowerCase();
+      if (!target) return null;
+      return (state.data.proyectos || []).find(p => {
+        const pk = getProjectFilterKey(p).toLowerCase();
+        return pk === target || String(p.iniciativa || '').trim().toLowerCase() === target;
+      }) || null;
+    }
+
+    function itemMatchesProyectoKey(item, proyectoKey) {
+      const target = String(proyectoKey || '').trim().toLowerCase();
+      if (!target) return true;
+      const itemKey = extractProjectKey(item?.proyecto).toLowerCase();
+      if (itemKey && itemKey === target) return true;
+      return String(item?.proyecto || '').toLowerCase().includes(target);
+    }
+
+    function updateFilterHighlight(el) {
+      if (!el) return;
+      const active = Boolean(el.value);
+      el.classList.toggle('border-indigo-500', active);
+      el.classList.toggle('dark:border-indigo-400', active);
+      el.classList.toggle('text-indigo-700', active);
+      el.classList.toggle('dark:text-indigo-300', active);
+      el.classList.toggle('font-semibold', active);
+    }
+
+    function syncCascadingFilterOptions() {
+      const selCliente = document.getElementById('filterCliente');
+      const selProyecto = document.getElementById('filterProyecto');
+      const selEstado = document.getElementById('filterEstado');
+      const selResponsable = document.getElementById('filterResponsable');
+      if (!selCliente || !selProyecto || !selEstado || !selResponsable) return;
+
+      const proyectos = state.data.proyectos || [];
+      const clientes = state.data.clientes || [];
+      const comunicaciones = state.data.comunicaciones || [];
+      const entregables = state.data.entregables || [];
+      const calendario = state.data.calendario || [];
+
+      const prevCliente = selCliente.value;
+      const prevProyecto = selProyecto.value;
+      const prevEstado = selEstado.value;
+      const prevResponsable = selResponsable.value;
+
+      // Nivel 1: Clientes
+      const clientMap = new Map();
+      const addClient = (raw) => {
+        const clean = String(raw || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!clientMap.has(key)) clientMap.set(key, clean);
+      };
+      proyectos.forEach(p => addClient(p.cliente));
+      clientes.forEach(c => addClient(c.empresa));
+      comunicaciones.forEach(m => addClient(m.cliente));
+      entregables.forEach(d => addClient(d.cliente));
+      calendario.forEach(ev => addClient(ev.cliente));
+
+      const clientList = Array.from(clientMap.values()).sort((a, b) => a.localeCompare(b, 'es'));
+      selCliente.innerHTML = '<option value="">Todos los Clientes</option>' +
+        clientList.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      const matchedCliente = clientList.find(n => n.toLowerCase() === prevCliente.trim().toLowerCase()) || '';
+      selCliente.value = matchedCliente;
+      const activeClienteLower = matchedCliente.toLowerCase();
+
+      // Nivel 2: Proyectos (solo los asociados al Cliente seleccionado)
+      const proyectosByCliente = activeClienteLower
+        ? proyectos.filter(p => String(p.cliente || '').trim().toLowerCase() === activeClienteLower)
+        : proyectos;
+
+      const projectMap = new Map();
+      proyectosByCliente.forEach(p => {
+        const key = getProjectFilterKey(p);
+        if (!key) return;
+        const low = key.toLowerCase();
+        if (!projectMap.has(low)) {
+          projectMap.set(low, { value: key, label: formatProjectOptionLabel(p) });
+        }
+      });
+
+      const addRelatedProject = (item) => {
+        if (activeClienteLower && String(item.cliente || '').trim().toLowerCase() !== activeClienteLower) return;
+        const key = extractProjectKey(item.proyecto);
+        if (!key) return;
+        const low = key.toLowerCase();
+        if (!projectMap.has(low)) {
+          const full = String(item.proyecto || '').trim();
+          const label = full.length > 44 ? full.slice(0, 43).trimEnd() + '…' : full;
+          projectMap.set(low, { value: key, label });
+        }
+      };
+      comunicaciones.forEach(addRelatedProject);
+      entregables.forEach(addRelatedProject);
+      calendario.forEach(addRelatedProject);
+
+      const projectList = Array.from(projectMap.values()).sort((a, b) => a.value.localeCompare(b.value, 'es'));
+      selProyecto.innerHTML = '<option value="">Todos los Proyectos</option>' +
+        projectList.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+      const matchedProyecto = projectList.find(o => o.value.toLowerCase() === prevProyecto.trim().toLowerCase())?.value || '';
+      selProyecto.value = matchedProyecto;
+      const activeProyectoLower = matchedProyecto.toLowerCase();
+
+      // Nivel 3: Estados (solo los asociados al Cliente y Proyecto seleccionados)
+      const proyectosByProyecto = activeProyectoLower
+        ? proyectosByCliente.filter(p => getProjectFilterKey(p).toLowerCase() === activeProyectoLower)
+        : proyectosByCliente;
+
+      const statusMap = new Map();
+      proyectosByProyecto.forEach(p => {
+        const clean = String(p.estado || '').trim();
+        if (!clean) return;
+        const low = clean.toLowerCase();
+        if (!statusMap.has(low)) statusMap.set(low, clean);
+      });
+
+      const statusRank = (val) => {
+        const idx = PROJECT_STATUS_ORDER.findIndex(s => s.toLowerCase() === val.toLowerCase());
+        return idx === -1 ? 999 : idx;
+      };
+      const statusList = Array.from(statusMap.values()).sort((a, b) => {
+        const diff = statusRank(a) - statusRank(b);
+        return diff !== 0 ? diff : a.localeCompare(b, 'es');
+      });
+      selEstado.innerHTML = '<option value="">Todos los Estados</option>' +
+        statusList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      const matchedEstado = statusList.find(s => s.toLowerCase() === prevEstado.trim().toLowerCase()) || '';
+      selEstado.value = matchedEstado;
+      const activeEstadoLower = matchedEstado.toLowerCase();
+
+      // Nivel 4: Responsables (solo los asociados al Cliente, Proyecto y Estado seleccionados)
+      const proyectosByEstado = activeEstadoLower
+        ? proyectosByProyecto.filter(p => String(p.estado || '').trim().toLowerCase() === activeEstadoLower)
+        : proyectosByProyecto;
+      const validProyectoKeys = new Set(proyectosByEstado.map(p => getProjectFilterKey(p).toLowerCase()));
+
+      const respMap = new Map();
+      const addResp = (raw) => {
+        const clean = normalizeRespName(raw);
+        if (!clean) return;
+        const low = clean.toLowerCase();
+        if (!respMap.has(low)) respMap.set(low, clean);
+      };
+
+      proyectosByEstado.forEach(p => addResp(p.responsable));
+
+      const matchesUpstreamRelated = (item) => {
+        if (activeClienteLower && String(item.cliente || '').trim().toLowerCase() !== activeClienteLower) return false;
+        if (activeProyectoLower && !itemMatchesProyectoKey(item, activeProyectoLower)) return false;
+        if (activeEstadoLower) {
+          const itemKey = extractProjectKey(item.proyecto).toLowerCase();
+          const itemEst = String(item.estado || '').trim().toLowerCase();
+          if (itemEst !== activeEstadoLower && (!itemKey || !validProyectoKeys.has(itemKey))) return false;
+        }
+        return true;
+      };
+      comunicaciones.filter(matchesUpstreamRelated).forEach(m => addResp(m.responsable));
+      entregables.filter(matchesUpstreamRelated).forEach(d => addResp(d.responsable));
+
+      if (!activeProyectoLower && !activeEstadoLower) {
+        clientes
+          .filter(c => !activeClienteLower || String(c.empresa || '').trim().toLowerCase() === activeClienteLower)
+          .forEach(c => addResp(c.responsable));
+      }
+
+      const respList = Array.from(respMap.values()).sort((a, b) => a.localeCompare(b, 'es'));
+      selResponsable.innerHTML = '<option value="">Todos los Responsables</option>' +
+        respList.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      const matchedResp = respList.find(n => n.toLowerCase() === prevResponsable.trim().toLowerCase()) || '';
+      selResponsable.value = matchedResp;
+
+      state.filters.cliente = selCliente.value;
+      state.filters.proyecto = selProyecto.value;
+      state.filters.estado = selEstado.value;
+      state.filters.responsable = selResponsable.value;
+      [selCliente, selProyecto, selEstado, selResponsable].forEach(updateFilterHighlight);
+    }
+
     function populateClientFilter() {
-      const sel = document.getElementById('filterCliente');
-      if (!sel) return;
-      const current = sel.value;
-      const names = new Set();
-      (state.data.proyectos || []).forEach(p => p.cliente && names.add(p.cliente));
-      (state.data.clientes || []).forEach(c => c.empresa && names.add(c.empresa));
-      const sorted = Array.from(names).sort((a, b) => a.localeCompare(b));
-      sel.innerHTML = '<option value="">Todos los Clientes</option>' +
-        sorted.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      if (sorted.includes(current)) sel.value = current;
+      syncCascadingFilterOptions();
     }
 
     function populateResponsableFilter() {
-      const sel = document.getElementById('filterResponsable');
-      if (!sel) return;
-      const current = sel.value;
-      const map = new Map([
-        ['christian díaz', 'Christian Díaz'],
-        ['ricardo herrera', 'Ricardo Herrera']
-      ]);
-      const addResp = (raw) => {
-        const clean = String(raw || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
-        if (!clean) return;
-        const key = clean.toLowerCase();
-        if (!map.has(key)) map.set(key, clean);
-      };
-      (state.data.proyectos || []).forEach(p => addResp(p.responsable));
-      (state.data.clientes || []).forEach(c => addResp(c.responsable));
-      (state.data.comunicaciones || []).forEach(m => addResp(m.responsable));
-      (state.data.entregables || []).forEach(d => addResp(d.responsable));
+      // Compatibilidad: syncCascadingFilterOptions() actualiza los 4 filtros en cascada.
+    }
 
-      const sorted = Array.from(map.values()).sort((a, b) => a.localeCompare(b));
-      sel.innerHTML = '<option value="">Todos los Responsables</option>' +
-        sorted.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      if (sorted.includes(current)) sel.value = current;
+    function onFilterChange(source) {
+      syncCascadingFilterOptions();
+      state.filters.search = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
+      renderCurrentView();
     }
 
     function applyFilters() {
+      syncCascadingFilterOptions();
       state.filters.search = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
-      state.filters.cliente = document.getElementById('filterCliente')?.value || '';
-      state.filters.etapa = document.getElementById('filterEtapa')?.value || '';
-      state.filters.estado = document.getElementById('filterEstado')?.value || '';
-      state.filters.responsable = document.getElementById('filterResponsable')?.value || '';
       renderCurrentView();
     }
 
@@ -1469,7 +1653,7 @@
     function resetFilters() {
       if (document.getElementById('globalSearchInput')) document.getElementById('globalSearchInput').value = '';
       if (document.getElementById('filterCliente')) document.getElementById('filterCliente').value = '';
-      if (document.getElementById('filterEtapa')) document.getElementById('filterEtapa').value = '';
+      if (document.getElementById('filterProyecto')) document.getElementById('filterProyecto').value = '';
       if (document.getElementById('filterEstado')) document.getElementById('filterEstado').value = '';
       if (document.getElementById('filterResponsable')) document.getElementById('filterResponsable').value = '';
       applyFilters();
@@ -1478,12 +1662,59 @@
     function matchesCommonFilters(item, searchableText = '') {
       const f = state.filters;
       if (f.search && !searchableText.toLowerCase().includes(f.search)) return false;
-      const itemCliente = String(item.cliente || item.empresa || '').toLowerCase();
-      if (f.cliente && itemCliente !== f.cliente.toLowerCase()) return false;
-      if (f.etapa && item.etapa && !String(item.etapa).toLowerCase().includes(f.etapa.toLowerCase())) return false;
-      if (f.estado && item.estado && !String(item.estado).toLowerCase().includes(f.estado.toLowerCase())) return false;
-      const resp = String(item.responsable || '').toLowerCase();
-      if (f.responsable && resp && !resp.includes(f.responsable.toLowerCase())) return false;
+
+      const itemCliente = String(item.cliente || item.empresa || '').trim().toLowerCase();
+      if (f.cliente && itemCliente !== f.cliente.trim().toLowerCase()) return false;
+
+      const isProyecto = Object.prototype.hasOwnProperty.call(item, 'iniciativa');
+      const isCliente = Object.prototype.hasOwnProperty.call(item, 'empresa') && !isProyecto;
+      const linkedProyecto = !isProyecto && !isCliente && item.proyecto
+        ? findProyectoByKey(extractProjectKey(item.proyecto))
+        : null;
+
+      if (f.proyecto) {
+        const projTarget = f.proyecto.trim().toLowerCase();
+        if (isProyecto) {
+          if (getProjectFilterKey(item).toLowerCase() !== projTarget) return false;
+        } else if (isCliente) {
+          const selProj = findProyectoByKey(f.proyecto);
+          if (!selProj || itemCliente !== String(selProj.cliente || '').trim().toLowerCase()) return false;
+        } else {
+          if (!itemMatchesProyectoKey(item, projTarget)) return false;
+        }
+      }
+
+      if (f.estado) {
+        const estTarget = f.estado.trim().toLowerCase();
+        if (isProyecto) {
+          if (String(item.estado || '').trim().toLowerCase() !== estTarget) return false;
+        } else if (isCliente) {
+          const hasMatchingProj = (state.data.proyectos || []).some(p =>
+            String(p.cliente || '').trim().toLowerCase() === itemCliente &&
+            (!f.proyecto || getProjectFilterKey(p).toLowerCase() === f.proyecto.trim().toLowerCase()) &&
+            String(p.estado || '').trim().toLowerCase() === estTarget
+          );
+          if (!hasMatchingProj) return false;
+        } else {
+          const ownEst = String(item.estado || '').trim().toLowerCase();
+          const projEst = linkedProyecto ? String(linkedProyecto.estado || '').trim().toLowerCase() : '';
+          if (ownEst !== estTarget && projEst !== estTarget) return false;
+        }
+      }
+
+      if (f.responsable) {
+        const respTarget = normalizeRespName(f.responsable).toLowerCase();
+        if (item.responsable) {
+          if (!normalizeRespName(item.responsable).toLowerCase().includes(respTarget)) return false;
+        } else {
+          const partMatch = String(item.participantes || '').toLowerCase().includes(respTarget);
+          const projRespMatch = linkedProyecto
+            ? normalizeRespName(linkedProyecto.responsable).toLowerCase().includes(respTarget)
+            : false;
+          if (!partMatch && !projRespMatch) return false;
+        }
+      }
+
       return true;
     }
 
@@ -3477,6 +3708,7 @@ function jsonResponse_(obj) {
           const target = state.data.proyectos.find(x => x.id === proyId);
           if (target) Object.assign(target, payload);
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
+          syncCascadingFilterOptions();
         }
         closeProyectoDrawer();
         renderCurrentView();
@@ -4921,7 +5153,7 @@ function jsonResponse_(obj) {
         case 'select-cliente': {
           const sel = document.getElementById('filterCliente');
           if (sel) sel.value = target.dataset.cliente || '';
-          applyFilters();
+          onFilterChange('cliente');
           break;
         }
         case 'filter-fin-estado':
