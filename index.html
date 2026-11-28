@@ -935,34 +935,32 @@
   </div>
 
   <!-- Modal Iniciar Sesión (Token HMAC) -->
-  <div id="loginModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Acceso Seguro · Token HMAC</span>
-          <h3 class="text-base font-bold">Iniciar Sesión en Outside Co.</h3>
-        </div>
-        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <div id="loginModal" role="dialog" aria-modal="true" aria-label="Iniciar Sesión en Outside Co." data-modal-backdrop class="fixed inset-0 z-50 hidden bg-[#040816]/90 backdrop-blur-md flex items-center justify-center p-4 overflow-hidden">
+    <canvas id="loginParticlesCanvas" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10 w-full max-w-md rounded-2xl bg-[#111625]/95 border border-slate-800/90 text-slate-100 shadow-2xl shadow-sky-950/40 backdrop-blur-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between gap-3">
+        <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-12 w-auto object-contain select-none" />
+        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 transition" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitLogin(event)" class="p-5 space-y-3.5 text-xs">
-        <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
+        <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-400 font-medium"></div>
         <div>
-          <label class="block font-semibold mb-1">Correo electrónico *</label>
-          <input id="loginEmail" type="email" required autocomplete="username" placeholder="nombre@outsidecompany.cl" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+          <label class="block font-semibold mb-1 text-slate-200">Correo electrónico *</label>
+          <input id="loginEmail" type="email" required autocomplete="username" placeholder="nombre@outsidecompany.cl" class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-100 placeholder-slate-500 px-3 py-2 focus:outline-none focus:border-sky-400/70 focus:ring-1 focus:ring-sky-400/40 transition" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Contraseña *</label>
-          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+          <label class="block font-semibold mb-1 text-slate-200">Contraseña *</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-100 placeholder-slate-500 px-3 py-2 focus:outline-none focus:border-sky-400/70 focus:ring-1 focus:ring-sky-400/40 transition" />
         </div>
-        <label class="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 select-none cursor-pointer">
-          <input id="loginRemember" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />
+        <label class="flex items-center gap-2 text-[11px] text-slate-400 select-none cursor-pointer">
+          <input id="loginRemember" type="checkbox" checked class="rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500" />
           <span>Mantener sesión iniciada en este navegador (7 días)</span>
         </label>
         <div class="pt-2 space-y-2">
           <button id="submitLoginBtn" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Ingresar al Portal</button>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-            <button type="button" onclick="closeLoginModal();openConfigModal();" class="hover:text-indigo-500 font-medium">Configurar URL Apps Script</button>
-            <button type="button" onclick="closeLoginModal()" class="hover:text-slate-700 dark:hover:text-slate-200">Seguir en Demo</button>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+            <button type="button" onclick="closeLoginModal();openConfigModal();" class="hover:text-sky-400 font-medium transition">Configurar URL Apps Script</button>
+            <button type="button" onclick="closeLoginModal()" class="hover:text-slate-200 transition">Seguir en Demo</button>
           </div>
         </div>
       </form>
@@ -3338,6 +3336,202 @@ function jsonResponse_(obj) {
       }
     }
 
+    const loginParticlesState = {
+      rafId: null,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      particles: [],
+      sprites: null,
+      lastTime: 0,
+      resizeBound: false
+    };
+
+    const LOGIN_PARTICLE_COLORS = [
+      [125, 211, 252], // sky-300 (celeste)
+      [56, 189, 248],  // sky-400 (celeste intenso)
+      [96, 165, 250],  // blue-400 (azul claro)
+      [147, 197, 253], // blue-300 (azul cielo suave)
+      [186, 230, 253]  // sky-200 (celeste hielo)
+    ];
+
+    function getLoginParticleSprites() {
+      if (loginParticlesState.sprites) return loginParticlesState.sprites;
+      const tiers = [
+        { size: 16, innerStop: 0.14, midStop: 0.42 }, // nitidez suave
+        { size: 28, innerStop: 0.08, midStop: 0.36 }, // blur medio
+        { size: 46, innerStop: 0.04, midStop: 0.28 }  // bokeh difuminado
+      ];
+      loginParticlesState.sprites = LOGIN_PARTICLE_COLORS.map(([r, g, b]) =>
+        tiers.map(({ size, innerStop, midStop }) => {
+          const sprite = document.createElement('canvas');
+          sprite.width = size;
+          sprite.height = size;
+          const sctx = sprite.getContext('2d');
+          const c = size / 2;
+          const grad = sctx.createRadialGradient(c, c, 0, c, c, c);
+          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.95)`);
+          grad.addColorStop(innerStop, `rgba(${r}, ${g}, ${b}, 0.72)`);
+          grad.addColorStop(midStop, `rgba(${r}, ${g}, ${b}, 0.22)`);
+          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          sctx.fillStyle = grad;
+          sctx.fillRect(0, 0, size, size);
+          return sprite;
+        })
+      );
+      return loginParticlesState.sprites;
+    }
+
+    function createLoginParticle(width, height) {
+      const tierRoll = Math.random();
+      const tier = tierRoll < 0.5 ? 0 : tierRoll < 0.85 ? 1 : 2;
+      const depthScale = tier === 0 ? 0.65 : tier === 1 ? 1.0 : 1.45;
+      const drawSize =
+        tier === 0 ? 4.5 + Math.random() * 4.5 :
+        tier === 1 ? 9 + Math.random() * 7 :
+        16 + Math.random() * 14;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 14 * depthScale,
+        vy: (-4 - Math.random() * 10) * depthScale,
+        tier,
+        colorIdx: Math.floor(Math.random() * LOGIN_PARTICLE_COLORS.length),
+        drawSize,
+        baseAlpha: tier === 0 ? 0.42 + Math.random() * 0.45 : tier === 1 ? 0.3 + Math.random() * 0.38 : 0.16 + Math.random() * 0.24,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.7 + Math.random() * 1.4,
+        driftPhase: Math.random() * Math.PI * 2,
+        driftSpeed: 0.25 + Math.random() * 0.45
+      };
+    }
+
+    function resizeLoginParticlesCanvas() {
+      const canvas = document.getElementById('loginParticlesCanvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      loginParticlesState.width = width;
+      loginParticlesState.height = height;
+      loginParticlesState.dpr = dpr;
+
+      const targetCount = Math.min(180, Math.max(85, Math.floor((width * height) / 10500)));
+      const current = loginParticlesState.particles;
+      if (current.length === 0) {
+        for (let i = 0; i < targetCount; i++) {
+          current.push(createLoginParticle(width, height));
+        }
+      } else {
+        while (current.length < targetCount) current.push(createLoginParticle(width, height));
+        if (current.length > targetCount) current.length = targetCount;
+      }
+    }
+
+    function drawLoginParticlesFrame(nowMs, staticOnly = false) {
+      const canvas = document.getElementById('loginParticlesCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const { width, height, dpr, particles } = loginParticlesState;
+      if (!width || !height) return;
+
+      const dt = loginParticlesState.lastTime ? Math.min(0.05, (nowMs - loginParticlesState.lastTime) / 1000) : 0.016;
+      loginParticlesState.lastTime = nowMs;
+      const tSec = nowMs * 0.001;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      // Resplandor ambiental sutil en azul profundo en los laterales (estilo video de referencia)
+      const leftGlow = ctx.createRadialGradient(width * 0.08, height * 0.45, 0, width * 0.08, height * 0.45, width * 0.45);
+      leftGlow.addColorStop(0, 'rgba(30, 64, 175, 0.22)');
+      leftGlow.addColorStop(1, 'rgba(4, 8, 22, 0)');
+      ctx.fillStyle = leftGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      const rightGlow = ctx.createRadialGradient(width * 0.92, height * 0.55, 0, width * 0.92, height * 0.55, width * 0.45);
+      rightGlow.addColorStop(0, 'rgba(14, 116, 144, 0.18)');
+      rightGlow.addColorStop(1, 'rgba(4, 8, 22, 0)');
+      ctx.fillStyle = rightGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      const sprites = getLoginParticleSprites();
+      const margin = 32;
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (!staticOnly) {
+          const waveX = Math.sin(tSec * p.driftSpeed + p.driftPhase + p.y * 0.004) * 10;
+          const waveY = Math.cos(tSec * p.driftSpeed * 0.8 + p.driftPhase + p.x * 0.004) * 5;
+          p.x += (p.vx + waveX) * dt;
+          p.y += (p.vy + waveY) * dt;
+
+          if (p.x < -margin) p.x = width + margin;
+          else if (p.x > width + margin) p.x = -margin;
+          if (p.y < -margin) p.y = height + margin;
+          else if (p.y > height + margin) p.y = -margin;
+        }
+
+        const twinkle = 0.65 + 0.35 * Math.sin(tSec * p.twinkleSpeed + p.twinklePhase);
+        const alpha = p.baseAlpha * twinkle;
+        const sprite = sprites[p.colorIdx][p.tier];
+        const half = p.drawSize * 0.5;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, p.x - half, p.y - half, p.drawSize, p.drawSize);
+      }
+
+      ctx.restore();
+    }
+
+    function startLoginParticles() {
+      stopLoginParticles();
+      resizeLoginParticlesCanvas();
+      if (!loginParticlesState.resizeBound) {
+        window.addEventListener('resize', () => {
+          const modal = document.getElementById('loginModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            resizeLoginParticlesCanvas();
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              drawLoginParticlesFrame(performance.now(), true);
+            }
+          }
+        });
+        loginParticlesState.resizeBound = true;
+      }
+
+      loginParticlesState.lastTime = 0;
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        drawLoginParticlesFrame(performance.now(), true);
+        return;
+      }
+
+      const tick = (nowMs) => {
+        const modal = document.getElementById('loginModal');
+        if (!modal || modal.classList.contains('hidden')) {
+          loginParticlesState.rafId = null;
+          return;
+        }
+        drawLoginParticlesFrame(nowMs, false);
+        loginParticlesState.rafId = requestAnimationFrame(tick);
+      };
+      loginParticlesState.rafId = requestAnimationFrame(tick);
+    }
+
+    function stopLoginParticles() {
+      if (loginParticlesState.rafId !== null) {
+        cancelAnimationFrame(loginParticlesState.rafId);
+        loginParticlesState.rafId = null;
+      }
+      loginParticlesState.lastTime = 0;
+    }
+
     function openLoginModal(infoMessage = '') {
       const errBox = document.getElementById('loginErrorBox');
       if (errBox) {
@@ -3352,10 +3546,12 @@ function jsonResponse_(obj) {
       const passEl = document.getElementById('loginPassword');
       if (passEl) passEl.value = '';
       document.getElementById('loginModal')?.classList.remove('hidden');
+      startLoginParticles();
       setTimeout(() => document.getElementById('loginEmail')?.focus(), 40);
     }
 
     function closeLoginModal() {
+      stopLoginParticles();
       document.getElementById('loginModal')?.classList.add('hidden');
     }
 
