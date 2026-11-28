@@ -6,6 +6,7 @@
   <title>Control de Proyectos Outside — SaaS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -55,12 +56,18 @@
             </div>
           </div>
           <div class="sidebar-label flex items-center gap-1.5">
-            <button type="button" onclick="openChangePasswordModal()" class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] font-semibold transition">🔑 Clave</button>
-            <button type="button" onclick="logoutSession()" class="flex-1 px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-[11px] font-semibold transition">Salir</button>
+            <button type="button" onclick="openChangePasswordModal()" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] font-semibold transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Clave</span>
+            </button>
+            <button type="button" onclick="logoutSession()" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-[11px] font-semibold transition">
+              <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Salir</span>
+            </button>
           </div>
         </div>
         <button id="sidebarLoginBtn" type="button" onclick="openLoginModal()" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 text-xs font-semibold transition">
-          <span class="shrink-0">🔐</span>
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
           <span class="sidebar-label truncate">Iniciar Sesión</span>
         </button>
         <button type="button" onclick="openConfigModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-medium transition">
@@ -98,10 +105,12 @@
 
           <div class="flex items-center gap-2">
             <button id="headerAuthBtn" type="button" onclick="onHeaderAuthClick()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
-              <span id="headerAuthBtnLabel">🔐 Acceder</span>
+              <span id="headerAuthBtnIcon" class="inline-flex items-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
+              <span id="headerAuthBtnLabel">Acceder</span>
             </button>
             <button type="button" onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
-              <span>&lt;/&gt; Apps Script</span>
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+              <span>Apps Script</span>
             </button>
             <button type="button" onclick="syncFromAppsScript(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-600/25 transition">
               <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -147,7 +156,7 @@
 
         <div id="toastBanner" class="hidden">
           <span id="toastMessage"></span>
-          <button type="button" onclick="hideToast()" class="font-bold opacity-75 hover:opacity-100">✕</button>
+          <button type="button" onclick="hideToast()" class="font-bold opacity-75 hover:opacity-100" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
 
         <div id="mainContentArea"></div>
@@ -163,7 +172,7 @@
           <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Conexión Bidireccional Google Workspace + Auth HMAC</span>
           <h3 class="text-base font-bold">Configurar API Web App (POST Autenticado)</h3>
         </div>
-        <button type="button" onclick="closeConfigModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeConfigModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
         <div>
@@ -192,8 +201,8 @@
           <h3 id="viewerModalTitle" class="text-sm font-bold truncate"></h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="viewerExternalLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Abrir en Drive ↗</a>
-          <button type="button" onclick="closeDriveViewer()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+          <a id="viewerExternalLink" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"><span>Abrir en Drive</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+          <button type="button" onclick="closeDriveViewer()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
       </div>
       <div class="px-5 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-4 text-[11px]">
@@ -214,7 +223,7 @@
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Nueva Solicitud / Proyecto Outside Co.</h3>
-        <button type="button" onclick="closeCreateProyectoModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeCreateProyectoModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitCreateProyecto(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -312,7 +321,7 @@
           <h3 id="drawerProyTitle" class="text-base font-bold truncate"></h3>
           <p id="drawerProySub" class="text-xs text-slate-400 truncate"></p>
         </div>
-        <button type="button" onclick="closeProyectoDrawer()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeProyectoDrawer()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div id="proyectoDrawerBody" class="p-5 overflow-y-auto space-y-4"></div>
     </div>
@@ -323,7 +332,7 @@
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Nuevo Cliente / Contacto CRM</h3>
-        <button type="button" onclick="closeCreateClienteModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeCreateClienteModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitCreateCliente(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -411,7 +420,7 @@
           <h3 class="text-base font-bold">Editar Ficha Cliente / Contacto</h3>
           <p id="editCliSubtitle" class="text-xs text-slate-400"></p>
         </div>
-        <button type="button" onclick="closeEditClienteModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeEditClienteModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitEditCliente(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
         <input id="editCliId" type="hidden" />
@@ -501,7 +510,7 @@
           <h3 class="text-base font-bold">Enviar Correo Ejecutivo</h3>
           <p id="mailModalSubtitle" class="text-xs text-slate-400"></p>
         </div>
-        <button type="button" onclick="closeSendEmailModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeSendEmailModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitSendEmail(event)" class="p-5 space-y-3 text-xs">
         <input id="mailCliente" type="hidden" />
@@ -549,7 +558,7 @@
           <h3 class="text-base font-bold">Enviar Mensaje WhatsApp</h3>
           <p id="waModalSubtitle" class="text-xs text-slate-400"></p>
         </div>
-        <button type="button" onclick="closeSendWhatsAppModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeSendWhatsAppModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitSendWhatsApp(event)" class="p-5 space-y-3 text-xs">
         <input id="waCliente" type="hidden" />
@@ -583,7 +592,7 @@
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Registrar Comunicación en Bitácora</h3>
-        <button type="button" onclick="closeCreateComModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeCreateComModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitCreateCom(event)" class="p-5 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -643,7 +652,7 @@
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Vincular Entregable / Respaldo Drive</h3>
-        <button type="button" onclick="closeCreateDocModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeCreateDocModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitCreateDoc(event)" class="p-5 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -711,7 +720,7 @@
           <h3 class="text-base font-bold">Editar Entregable / Respaldo</h3>
           <p id="editDocSubtitle" class="text-xs text-slate-400"></p>
         </div>
-        <button type="button" onclick="closeEditDocModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeEditDocModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitEditDoc(event)" class="p-5 space-y-3 text-xs">
         <input id="editDocId" type="hidden" />
@@ -776,7 +785,7 @@
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Agendar Hito / Reunión (Google Calendar)</h3>
-        <button type="button" onclick="closeCreateHitoModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeCreateHitoModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitCreateHito(event)" class="p-5 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -847,7 +856,7 @@
           <h3 class="text-base font-bold">Actualizar Facturación, Pagos y Próximo Cobro</h3>
           <p id="finModalSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
         </div>
-        <button type="button" onclick="closeEditFinanzasModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeEditFinanzasModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitEditFinanzas(event)" class="p-5 overflow-y-auto space-y-4 text-xs">
         <input type="hidden" id="finProyId" />
@@ -905,7 +914,7 @@
           <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Acceso Seguro · Token HMAC</span>
           <h3 class="text-base font-bold">Iniciar Sesión en Outside Co.</h3>
         </div>
-        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitLogin(event)" class="p-5 space-y-3.5 text-xs">
         <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
@@ -940,7 +949,7 @@
           <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Seguridad de Cuenta</span>
           <h3 class="text-base font-bold">Cambiar Contraseña</h3>
         </div>
-        <button type="button" onclick="closeChangePasswordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        <button type="button" onclick="closeChangePasswordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitChangePassword(event)" class="p-5 space-y-3.5 text-xs">
         <div id="chgPassErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
@@ -1234,6 +1243,12 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function refreshLucideIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons({ attrs: { 'stroke-width': 2 } });
+      }
     }
 
     function debounce(fn, waitMs = 180) {
@@ -2521,6 +2536,7 @@ function jsonResponse_(obj) {
       const card = document.getElementById('sidebarUserCard');
       const loginBtn = document.getElementById('sidebarLoginBtn');
       const headerBtn = document.getElementById('headerAuthBtn');
+      const headerIcon = document.getElementById('headerAuthBtnIcon');
       const headerLabel = document.getElementById('headerAuthBtnLabel');
 
       if (state.authToken && state.authUser) {
@@ -2532,17 +2548,20 @@ function jsonResponse_(obj) {
         if (document.getElementById('sidebarUserName')) document.getElementById('sidebarUserName').textContent = displayName;
         if (document.getElementById('sidebarUserRole')) document.getElementById('sidebarUserRole').textContent = role;
         if (headerBtn) headerBtn.classList.remove('hidden');
-        if (headerLabel) headerLabel.textContent = `👤 ${displayName.split(' ')[0]}`;
+        if (headerIcon) headerIcon.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i>';
+        if (headerLabel) headerLabel.textContent = displayName.split(' ')[0];
       } else if (state.scriptUrl) {
         if (card) card.classList.add('hidden');
         if (loginBtn) loginBtn.classList.remove('hidden');
         if (headerBtn) headerBtn.classList.remove('hidden');
-        if (headerLabel) headerLabel.textContent = '🔐 Acceder';
+        if (headerIcon) headerIcon.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i>';
+        if (headerLabel) headerLabel.textContent = 'Acceder';
       } else {
         if (card) card.classList.add('hidden');
         if (loginBtn) loginBtn.classList.add('hidden');
         if (headerBtn) headerBtn.classList.add('hidden');
       }
+      refreshLucideIcons();
     }
 
     function onHeaderAuthClick() {
@@ -3113,7 +3132,7 @@ function jsonResponse_(obj) {
                   <div class="font-semibold">Cartera por Facturar: <span class="text-amber-600 dark:text-amber-400">${formatCLP(porFacturar)}</span></div>
                   <div class="font-semibold mt-0.5">Facturado por Pagar: <span class="text-rose-600 dark:text-rose-400">${formatCLP(facturadoPorPagar)}</span></div>
                 </div>
-                <button type="button" data-action="navigate" data-view="finanzas" class="px-3 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold">Ver Flujo Caja →</button>
+                <button type="button" data-action="navigate" data-view="finanzas" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold"><span>Ver Flujo Caja</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
           </div>
@@ -3337,10 +3356,12 @@ function jsonResponse_(obj) {
                       <td class="py-3.5 px-4">${badgeEstado(p.estado)}</td>
                       <td class="py-3.5 px-4 font-bold">${p.avance}%</td>
                       <td class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">${formatCLP(p.honorarios)}</td>
-                      <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-                        <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600/20" title="Enviar Mail">✉️</button>
-                        <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600/20" title="WhatsApp">💬</button>
-                        <button type="button" data-action="open-proyecto-drawer" data-id="${escapeHtml(p.id)}" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Gestionar</button>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-600/20 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="Enviar Mail" aria-label="Enviar Mail"><i data-lucide="mail" class="w-3.5 h-3.5"></i></button>
+                          <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-600/20 hover:text-emerald-600 dark:hover:text-emerald-400 transition" title="WhatsApp" aria-label="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+                          <button type="button" data-action="open-proyecto-drawer" data-id="${escapeHtml(p.id)}" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Gestionar</button>
+                        </div>
                       </td>
                     </tr>
                   `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-500 dark:text-slate-400">No hay proyectos para los filtros actuales.</td></tr>'}
@@ -3429,9 +3450,9 @@ function jsonResponse_(obj) {
             <input id="updProyPaso" type="text" value="${escapeHtml(p.proximoPaso || '')}" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Guardar Cambios</button>
-            <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">✉️ Enviar Mail</button>
-            <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 font-semibold">💬 WhatsApp</button>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Guardar Cambios</button>
+            <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold transition"><i data-lucide="mail" class="w-3.5 h-3.5"></i><span>Enviar Mail</span></button>
+            <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 font-semibold transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></button>
           </div>
         </form>
 
@@ -3447,6 +3468,7 @@ function jsonResponse_(obj) {
           ${coms.slice(0, 6).map(m => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 space-y-1"><div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400"><span>${escapeHtml(m.canal)}</span><span>${escapeHtml(m.fecha)}</span></div><p class="text-slate-700 dark:text-slate-200">${escapeHtml(m.resumen)}</p></div>`).join('') || '<div class="text-slate-500">Sin comunicaciones</div>'}
         </div>
       `;
+      refreshLucideIcons();
       document.getElementById('proyectoDrawer')?.classList.remove('hidden');
     }
 
@@ -3505,15 +3527,15 @@ function jsonResponse_(obj) {
                   <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 space-y-1">
                     <div class="font-bold text-sm">${escapeHtml(c.contacto)}</div>
                     <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(c.cargo || 'Contacto Principal')}</div>
-                    ${c.email ? `<div class="text-sky-600 dark:text-sky-400 truncate">✉️ ${escapeHtml(c.email)}</div>` : ''}
-                    ${c.telefono ? `<div class="text-emerald-600 dark:text-emerald-400">💬 ${escapeHtml(c.telefono)}</div>` : ''}
+                    ${c.email ? `<div class="flex items-center gap-1.5 text-sky-600 dark:text-sky-400 min-w-0"><i data-lucide="mail" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(c.email)}</span></div>` : ''}
+                    ${c.telefono ? `<div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"><i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(c.telefono)}</span></div>` : ''}
                   </div>
                 </div>
                 <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-1.5 flex-wrap">
-                  <button type="button" data-action="edit-cliente" data-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
+                  <button type="button" data-action="edit-cliente" data-id="${escapeHtml(c.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Editar</span></button>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-action="send-email" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold">✉️ Mail</button>
-                    <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 font-semibold">💬 WA</button>
+                    <button type="button" data-action="send-email" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold transition"><i data-lucide="mail" class="w-3.5 h-3.5"></i><span>Mail</span></button>
+                    <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 font-semibold transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WA</span></button>
                   </div>
                 </div>
               </div>
@@ -3933,7 +3955,7 @@ function jsonResponse_(obj) {
                 <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2">
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(d.fecha)}</span>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-action="edit-doc" data-id="${escapeHtml(d.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
+                    <button type="button" data-action="edit-doc" data-id="${escapeHtml(d.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Editar</span></button>
                     <button type="button" data-action="open-drive-viewer" data-id="${escapeHtml(d.id)}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Abrir Visor Drive</button>
                   </div>
                 </div>
@@ -4160,7 +4182,7 @@ function jsonResponse_(obj) {
                   <h4 class="text-sm font-bold">${escapeHtml(ev.titulo)}</h4>
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.cliente)} ${ev.proyecto ? `· ${escapeHtml(ev.proyecto)}` : ''}</div>
                   <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>📍 ${escapeHtml(ev.ubicacion)}</span>
+                    <span class="inline-flex items-center gap-1 min-w-0"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(ev.ubicacion)}</span></span>
                     <span>${escapeHtml(ev.syncCalendar)}</span>
                   </div>
                 </div>
@@ -5003,6 +5025,7 @@ function jsonResponse_(obj) {
           requestAnimationFrame(() => renderDashboardCharts());
           break;
       }
+      refreshLucideIcons();
     }
 
     const handleDebouncedResize = debounce(() => {
@@ -5023,6 +5046,7 @@ function jsonResponse_(obj) {
       setupGlobalEventListeners();
       renderNavigation();
       renderCurrentView();
+      refreshLucideIcons();
       if (state.scriptUrl) {
         if (state.authToken) {
           syncFromAppsScript(true);
