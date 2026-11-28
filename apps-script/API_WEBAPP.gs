@@ -85,7 +85,7 @@ const SHEET_SCHEMAS = {
     aliases: ['Usuarios', 'Accesos'],
     idHeaders: ['Email', 'email'],
     headers: [
-      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso'
+      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso', 'Foto Perfil'
     ]
   }
 };
@@ -226,6 +226,11 @@ function doPost(e) {
 
     if (action === 'changePassword') {
       const result = handleChangePassword_(authUser, data);
+      return jsonResponse_(result);
+    }
+
+    if (action === 'updateProfile') {
+      const result = handleUpdateProfile_(authUser, data);
       return jsonResponse_(result);
     }
 
@@ -398,6 +403,7 @@ function verifyToken_(token) {
     email: liveUser.email,
     nombre: liveUser.nombre,
     rol: liveUser.rol,
+    fotoUrl: liveUser.fotoUrl || '',
     exp: payload.exp
   };
 }
@@ -421,6 +427,7 @@ function findUserByEmail_(email) {
   const idxSalt = headers.indexOf('Salt');
   const idxHash = headers.indexOf('Hash Clave');
   const idxActivo = headers.indexOf('Activo');
+  const idxFoto = headers.indexOf('Foto Perfil');
   if (idxEmail < 0) return null;
 
   for (let r = 1; r < values.length; r++) {
@@ -433,7 +440,8 @@ function findUserByEmail_(email) {
         rol: idxRol >= 0 ? String(values[r][idxRol] || 'consultor').trim() : 'consultor',
         salt: idxSalt >= 0 ? String(values[r][idxSalt] || '').trim() : '',
         hash: idxHash >= 0 ? String(values[r][idxHash] || '').trim() : '',
-        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false
+        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false,
+        fotoUrl: idxFoto >= 0 ? String(values[r][idxFoto] || '').trim() : ''
       };
     }
   }
@@ -466,7 +474,8 @@ function crearOActualizarUsuario_(email, nombre, rol, clavePlana, activo) {
     'Salt': salt,
     'Hash Clave': hash,
     'Activo': Boolean(activo),
-    'Último Acceso': ''
+    'Último Acceso': '',
+    'Foto Perfil': ''
   });
   return 'Usuario ' + cleanEmail + ' creado correctamente.';
 }
@@ -513,6 +522,7 @@ function handleLogin_(data) {
       email: user.email,
       nombre: user.nombre,
       rol: user.rol,
+      fotoUrl: user.fotoUrl || '',
       exp: signed.exp
     },
     ...buildFullPayload_()
@@ -544,6 +554,68 @@ function handleChangePassword_(authUser, data) {
       email: liveUser.email,
       nombre: liveUser.nombre,
       rol: liveUser.rol,
+      fotoUrl: liveUser.fotoUrl || '',
+      exp: signed.exp
+    }
+  };
+}
+
+function sanitizeProfilePhotoUrl_(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+    if (val.length > 45000) {
+      throw new Error('La imagen excede el tamaño máximo permitido. Intenta con una foto más liviana.');
+    }
+    return val;
+  }
+  if (/^https:\/\//i.test(val) && val.length <= 2048) {
+    const driveMatch = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/i)
+      || val.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]{10,})/i);
+    if (driveMatch && driveMatch[1]) {
+      return 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w256';
+    }
+    return val;
+  }
+  throw new Error('La foto de perfil debe ser una imagen subida desde tu PC o un enlace HTTPS válido de Google Drive.');
+}
+
+function handleUpdateProfile_(authUser, data) {
+  const liveUser = findUserByEmail_(authUser.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Cuenta no disponible.');
+  }
+  const rawNombre = data.nombre !== undefined ? String(data.nombre || '').trim() : liveUser.nombre;
+  if (rawNombre.length < 2 || rawNombre.length > 80) {
+    throw new Error('El nombre de usuario debe tener entre 2 y 80 caracteres.');
+  }
+
+  const updates = { 'Nombre': rawNombre };
+  let finalFotoUrl = liveUser.fotoUrl || '';
+  if (Object.prototype.hasOwnProperty.call(data, 'fotoUrl')) {
+    finalFotoUrl = sanitizeProfilePhotoUrl_(data.fotoUrl);
+    updates['Foto Perfil'] = finalFotoUrl;
+  }
+
+  const sheet = getOrCreateSheet_('usuarios');
+  updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, liveUser.email, updates);
+
+  const updatedUser = {
+    email: liveUser.email,
+    nombre: rawNombre,
+    rol: liveUser.rol,
+    fotoUrl: finalFotoUrl
+  };
+  const signed = signSessionToken_(updatedUser);
+  return {
+    status: 'ok',
+    message: 'Perfil actualizado correctamente.',
+    token: signed.token,
+    user: {
+      email: updatedUser.email,
+      nombre: updatedUser.nombre,
+      rol: updatedUser.rol,
+      fotoUrl: updatedUser.fotoUrl,
       exp: signed.exp
     }
   };

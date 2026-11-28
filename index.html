@@ -54,20 +54,43 @@
       </div>
 
       <div class="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
-        <div id="sidebarUserCard" class="hidden rounded-xl bg-slate-100/80 dark:bg-slate-900/80 p-2.5 space-y-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <div id="sidebarUserInitials" class="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center shrink-0">U</div>
-            <div class="sidebar-label min-w-0">
-              <div id="sidebarUserName" class="text-xs font-bold truncate"></div>
-              <div id="sidebarUserRole" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate"></div>
-            </div>
-          </div>
-          <div class="sidebar-label flex items-center gap-1.5">
-            <button type="button" onclick="openChangePasswordModal()" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] font-semibold transition">
-              <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Clave</span>
+        <div id="sidebarUserCard" class="hidden relative rounded-xl bg-slate-100/80 dark:bg-slate-900/80 p-2">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <button type="button" onclick="toggleProfileMenu(event)" title="Opciones de perfil" class="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg focus:outline-none">
+              <div class="relative w-8 h-8 rounded-full overflow-hidden bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center shrink-0 ring-1 ring-slate-200/80 dark:ring-slate-700/80">
+                <img id="sidebarUserAvatarImg" src="" alt="Foto de perfil" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden');document.getElementById('sidebarUserInitials')?.classList.remove('hidden');" />
+                <span id="sidebarUserInitials">U</span>
+              </div>
+              <div class="sidebar-label min-w-0 flex-1">
+                <div id="sidebarUserName" class="text-xs font-bold truncate"></div>
+                <div id="sidebarUserRole" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate"></div>
+              </div>
             </button>
-            <button type="button" onclick="logoutSession()" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-[11px] font-semibold transition">
+            <button id="profileMenuBtn" type="button" onclick="toggleProfileMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de perfil" title="Opciones de perfil" class="sidebar-label p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0">
+              <i data-lucide="ellipsis-vertical" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Menú desplegable de perfil -->
+          <div id="profileDropdownMenu" role="menu" class="hidden absolute bottom-full left-0 mb-2 w-56 rounded-xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-700/80 shadow-xl shadow-slate-900/15 dark:shadow-black/50 p-1.5 z-50 text-xs">
+            <div class="px-2.5 py-2 border-b border-slate-200/70 dark:border-slate-800 mb-1">
+              <div id="profileMenuName" class="font-bold text-slate-900 dark:text-slate-100 truncate"></div>
+              <div id="profileMenuEmail" class="text-[10px] text-slate-500 dark:text-slate-400 truncate"></div>
+            </div>
+            <button type="button" role="menuitem" onclick="closeProfileMenu();openEditProfileModal('profile');" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">
+              <i data-lucide="user-pen" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+              <span>Editar nombre de usuario</span>
+            </button>
+            <button type="button" role="menuitem" onclick="closeProfileMenu();openEditProfileModal('photo');" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>
+              <span>Foto de perfil (PC o Drive)</span>
+            </button>
+            <button type="button" role="menuitem" onclick="closeProfileMenu();openChangePasswordModal();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+              <span>Modificar clave</span>
+            </button>
+            <div class="my-1 border-t border-slate-200/70 dark:border-slate-800"></div>
+            <button type="button" role="menuitem" onclick="closeProfileMenu();logoutSession();" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-semibold transition">
               <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
               <span>Salir</span>
             </button>
@@ -978,6 +1001,89 @@
     </div>
   </div>
 
+  <!-- Modal Editar Perfil (Nombre + Foto desde PC o Google Drive) -->
+  <div id="editProfileModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Mi Cuenta</span>
+          <h3 class="text-base font-bold">Editar Perfil</h3>
+        </div>
+        <button type="button" onclick="closeEditProfileModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitEditProfile(event)" class="p-5 space-y-4 text-xs">
+        <div id="editProfileErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
+
+        <!-- Foto de perfil (PC o Google Drive) -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-16 h-16 rounded-full overflow-hidden bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 font-extrabold text-lg flex items-center justify-center shrink-0 ring-2 ring-indigo-500/30">
+              <img id="profilePreviewImg" src="" alt="Vista previa foto de perfil" class="hidden w-full h-full object-cover" onerror="handleProfilePreviewError()" />
+              <span id="profilePreviewInitials">U</span>
+            </div>
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="font-semibold text-slate-800 dark:text-slate-100">Foto de perfil</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input id="profilePhotoFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleProfilePhotoFile(event)" class="hidden" />
+                <button type="button" onclick="document.getElementById('profilePhotoFileInput')?.click()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Desde PC</span>
+                </button>
+                <button type="button" onclick="toggleProfileDrivePanel()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">
+                  <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-sky-500"></i>
+                  <span>Desde Drive</span>
+                </button>
+                <button id="clearProfilePhotoBtn" type="button" onclick="clearProfilePhoto()" class="hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-medium transition" title="Quitar foto">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <p id="profilePhotoStatus" class="text-[11px] text-slate-500 dark:text-slate-400">Sube una imagen desde tu computador (se optimiza automáticamente) o pega un enlace de Google Drive.</p>
+            </div>
+          </div>
+
+          <!-- Panel enlace Google Drive -->
+          <div id="profileDriveUrlPanel" class="hidden pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+            <label for="profileDriveUrlInput" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Enlace de imagen en Google Drive (o URL HTTPS)</label>
+            <div class="flex items-center gap-2">
+              <input id="profileDriveUrlInput" type="url" placeholder="https://drive.google.com/file/d/.../view" class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+              <button type="button" onclick="applyProfileDriveUrl()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shrink-0 transition">Aplicar</button>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">En Drive, comparte la imagen como <strong>"Cualquier persona con el enlace"</strong> (Lector) para que cargue en todos tus dispositivos.</p>
+          </div>
+        </div>
+
+        <!-- Nombre de usuario -->
+        <div>
+          <label for="profileNombreInput" class="block font-semibold mb-1">Nombre de usuario *</label>
+          <input id="profileNombreInput" type="text" required minlength="2" maxlength="80" oninput="onProfileNameInput()" placeholder="Ej: Christian Díaz" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Correo y Rol (informativo) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Correo electrónico</div>
+            <div id="profileEmailDisplay" class="font-medium text-slate-700 dark:text-slate-300 truncate mt-0.5">—</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Rol</div>
+            <div id="profileRoleDisplay" class="font-semibold text-indigo-600 dark:text-indigo-400 uppercase mt-0.5 truncate">—</div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="closeEditProfileModal();openChangePasswordModal();" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 font-semibold transition">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Modificar clave</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 rounded-xl font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
+            <button id="submitEditProfileBtn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Guardar Perfil</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEYS = {
       THEME: 'outside_crm_theme_v1',
@@ -985,7 +1091,8 @@
       SCRIPT_URL: 'outside_crm_script_url_v1',
       CACHED_DATA: 'outside_crm_cached_data_v1',
       AUTH_TOKEN: 'outside_crm_auth_token_v1',
-      AUTH_USER: 'outside_crm_auth_user_v1'
+      AUTH_USER: 'outside_crm_auth_user_v1',
+      DEMO_PROFILE: 'outside_crm_demo_profile_v1'
     };
 
     const NAV_ITEMS = [
@@ -1832,7 +1939,7 @@ const SHEET_SCHEMAS = {
     aliases: ['Usuarios', 'Accesos'],
     idHeaders: ['Email', 'email'],
     headers: [
-      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso'
+      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso', 'Foto Perfil'
     ]
   }
 };
@@ -1973,6 +2080,11 @@ function doPost(e) {
 
     if (action === 'changePassword') {
       const result = handleChangePassword_(authUser, data);
+      return jsonResponse_(result);
+    }
+
+    if (action === 'updateProfile') {
+      const result = handleUpdateProfile_(authUser, data);
       return jsonResponse_(result);
     }
 
@@ -2145,6 +2257,7 @@ function verifyToken_(token) {
     email: liveUser.email,
     nombre: liveUser.nombre,
     rol: liveUser.rol,
+    fotoUrl: liveUser.fotoUrl || '',
     exp: payload.exp
   };
 }
@@ -2168,6 +2281,7 @@ function findUserByEmail_(email) {
   const idxSalt = headers.indexOf('Salt');
   const idxHash = headers.indexOf('Hash Clave');
   const idxActivo = headers.indexOf('Activo');
+  const idxFoto = headers.indexOf('Foto Perfil');
   if (idxEmail < 0) return null;
 
   for (let r = 1; r < values.length; r++) {
@@ -2180,7 +2294,8 @@ function findUserByEmail_(email) {
         rol: idxRol >= 0 ? String(values[r][idxRol] || 'consultor').trim() : 'consultor',
         salt: idxSalt >= 0 ? String(values[r][idxSalt] || '').trim() : '',
         hash: idxHash >= 0 ? String(values[r][idxHash] || '').trim() : '',
-        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false
+        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false,
+        fotoUrl: idxFoto >= 0 ? String(values[r][idxFoto] || '').trim() : ''
       };
     }
   }
@@ -2213,7 +2328,8 @@ function crearOActualizarUsuario_(email, nombre, rol, clavePlana, activo) {
     'Salt': salt,
     'Hash Clave': hash,
     'Activo': Boolean(activo),
-    'Último Acceso': ''
+    'Último Acceso': '',
+    'Foto Perfil': ''
   });
   return 'Usuario ' + cleanEmail + ' creado correctamente.';
 }
@@ -2260,6 +2376,7 @@ function handleLogin_(data) {
       email: user.email,
       nombre: user.nombre,
       rol: user.rol,
+      fotoUrl: user.fotoUrl || '',
       exp: signed.exp
     },
     ...buildFullPayload_()
@@ -2291,6 +2408,68 @@ function handleChangePassword_(authUser, data) {
       email: liveUser.email,
       nombre: liveUser.nombre,
       rol: liveUser.rol,
+      fotoUrl: liveUser.fotoUrl || '',
+      exp: signed.exp
+    }
+  };
+}
+
+function sanitizeProfilePhotoUrl_(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (/^data:image\\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+    if (val.length > 45000) {
+      throw new Error('La imagen excede el tamaño máximo permitido. Intenta con una foto más liviana.');
+    }
+    return val;
+  }
+  if (/^https:\\/\\//i.test(val) && val.length <= 2048) {
+    const driveMatch = val.match(/drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]{10,})/i)
+      || val.match(/drive\\.google\\.com\\/(?:open|uc|thumbnail)\\?[^#]*\\bid=([a-zA-Z0-9_-]{10,})/i);
+    if (driveMatch && driveMatch[1]) {
+      return 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w256';
+    }
+    return val;
+  }
+  throw new Error('La foto de perfil debe ser una imagen subida desde tu PC o un enlace HTTPS válido de Google Drive.');
+}
+
+function handleUpdateProfile_(authUser, data) {
+  const liveUser = findUserByEmail_(authUser.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Cuenta no disponible.');
+  }
+  const rawNombre = data.nombre !== undefined ? String(data.nombre || '').trim() : liveUser.nombre;
+  if (rawNombre.length < 2 || rawNombre.length > 80) {
+    throw new Error('El nombre de usuario debe tener entre 2 y 80 caracteres.');
+  }
+
+  const updates = { 'Nombre': rawNombre };
+  let finalFotoUrl = liveUser.fotoUrl || '';
+  if (Object.prototype.hasOwnProperty.call(data, 'fotoUrl')) {
+    finalFotoUrl = sanitizeProfilePhotoUrl_(data.fotoUrl);
+    updates['Foto Perfil'] = finalFotoUrl;
+  }
+
+  const sheet = getOrCreateSheet_('usuarios');
+  updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, liveUser.email, updates);
+
+  const updatedUser = {
+    email: liveUser.email,
+    nombre: rawNombre,
+    rol: liveUser.rol,
+    fotoUrl: finalFotoUrl
+  };
+  const signed = signSessionToken_(updatedUser);
+  return {
+    status: 'ok',
+    message: 'Perfil actualizado correctamente.',
+    token: signed.token,
+    user: {
+      email: updatedUser.email,
+      nombre: updatedUser.nombre,
+      rol: updatedUser.rol,
+      fotoUrl: updatedUser.fotoUrl,
       exp: signed.exp
     }
   };
@@ -2754,12 +2933,64 @@ function jsonResponse_(obj) {
       updateSyncBadge();
     }
 
+    function loadDemoProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DEMO_PROFILE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              email: parsed.email || 'demo@outsidecompany.cl',
+              nombre: parsed.nombre || 'Christian Díaz',
+              rol: parsed.rol || 'Modo Demo',
+              fotoUrl: parsed.fotoUrl || ''
+            };
+          }
+        }
+      } catch (e) {}
+      return { email: 'demo@outsidecompany.cl', nombre: 'Christian Díaz', rol: 'Modo Demo', fotoUrl: '' };
+    }
+
+    function saveDemoProfile(profile) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DEMO_PROFILE, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    function getActiveProfileUser() {
+      if (state.authToken && state.authUser) return state.authUser;
+      if (!state.scriptUrl) return loadDemoProfile();
+      return null;
+    }
+
+    function normalizeProfilePhotoUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+        return val.length <= 45000 ? val : null;
+      }
+      if (/^https:\/\//i.test(val) && val.length <= 2048) {
+        const driveMatch = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/i)
+          || val.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]{10,})/i);
+        if (driveMatch && driveMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w256`;
+        }
+        return val;
+      }
+      return null;
+    }
+
     function logoutSession() {
+      closeProfileMenu();
+      if (!state.scriptUrl) {
+        try { localStorage.removeItem(STORAGE_KEYS.DEMO_PROFILE); } catch (e) {}
+        updateAuthUI();
+        showToast('Perfil Demo restablecido. Configura Apps Script para iniciar sesión real.', 'info');
+        return;
+      }
       clearAuthSession(true);
       showToast('Sesión cerrada y caché local limpiada.', 'info');
-      if (state.scriptUrl) {
-        openLoginModal();
-      }
+      openLoginModal();
     }
 
     function getUserInitials(nameOrEmail) {
@@ -2768,26 +2999,343 @@ function jsonResponse_(obj) {
       return String(parts[0] || 'U').slice(0, 2).toUpperCase();
     }
 
+    function applyAvatarToElements(imgEl, initialsEl, displayName, fotoUrl) {
+      const initials = getUserInitials(displayName);
+      if (initialsEl) initialsEl.textContent = initials;
+      const safePhoto = normalizeProfilePhotoUrl(fotoUrl);
+      if (imgEl && safePhoto) {
+        imgEl.src = safePhoto;
+        imgEl.classList.remove('hidden');
+        if (initialsEl) initialsEl.classList.add('hidden');
+      } else {
+        if (imgEl) {
+          imgEl.removeAttribute('src');
+          imgEl.classList.add('hidden');
+        }
+        if (initialsEl) initialsEl.classList.remove('hidden');
+      }
+    }
+
     function updateAuthUI() {
       const card = document.getElementById('sidebarUserCard');
       const loginBtn = document.getElementById('sidebarLoginBtn');
+      const activeUser = getActiveProfileUser();
 
-      if (state.authToken && state.authUser) {
-        const displayName = state.authUser.nombre || state.authUser.email || 'Usuario';
-        const role = state.authUser.rol || 'consultor';
+      if (activeUser) {
+        const displayName = activeUser.nombre || activeUser.email || 'Usuario';
+        const role = activeUser.rol || 'consultor';
+        const email = activeUser.email || '';
         if (card) card.classList.remove('hidden');
         if (loginBtn) loginBtn.classList.add('hidden');
-        if (document.getElementById('sidebarUserInitials')) document.getElementById('sidebarUserInitials').textContent = getUserInitials(displayName);
+        applyAvatarToElements(
+          document.getElementById('sidebarUserAvatarImg'),
+          document.getElementById('sidebarUserInitials'),
+          displayName,
+          activeUser.fotoUrl || ''
+        );
         if (document.getElementById('sidebarUserName')) document.getElementById('sidebarUserName').textContent = displayName;
         if (document.getElementById('sidebarUserRole')) document.getElementById('sidebarUserRole').textContent = role;
-      } else if (state.scriptUrl) {
+        if (document.getElementById('profileMenuName')) document.getElementById('profileMenuName').textContent = displayName;
+        if (document.getElementById('profileMenuEmail')) document.getElementById('profileMenuEmail').textContent = email;
+      } else {
+        closeProfileMenu();
         if (card) card.classList.add('hidden');
         if (loginBtn) loginBtn.classList.remove('hidden');
-      } else {
-        if (card) card.classList.add('hidden');
-        if (loginBtn) loginBtn.classList.add('hidden');
       }
       refreshLucideIcons();
+    }
+
+    function toggleProfileMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('profileDropdownMenu');
+      const btn = document.getElementById('profileMenuBtn');
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) refreshLucideIcons();
+    }
+
+    function closeProfileMenu() {
+      const menu = document.getElementById('profileDropdownMenu');
+      const btn = document.getElementById('profileMenuBtn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    const profileEditorDraft = { fotoUrl: '' };
+
+    function setEditProfileError(msg) {
+      const errBox = document.getElementById('editProfileErrorBox');
+      if (!errBox) return;
+      if (msg) {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+    }
+
+    function updateProfilePreviewUI(nombre, fotoUrl) {
+      applyAvatarToElements(
+        document.getElementById('profilePreviewImg'),
+        document.getElementById('profilePreviewInitials'),
+        nombre || 'Usuario',
+        fotoUrl || ''
+      );
+      const clearBtn = document.getElementById('clearProfilePhotoBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !fotoUrl);
+    }
+
+    function handleProfilePreviewError() {
+      const img = document.getElementById('profilePreviewImg');
+      const init = document.getElementById('profilePreviewInitials');
+      if (img) img.classList.add('hidden');
+      if (init) init.classList.remove('hidden');
+      const status = document.getElementById('profilePhotoStatus');
+      if (status) {
+        status.textContent = 'No se pudo cargar la vista previa. Si es de Google Drive, compártela como "Cualquier persona con el enlace" (Lector) o súbela desde tu PC.';
+      }
+    }
+
+    function onProfileNameInput() {
+      const nombre = document.getElementById('profileNombreInput')?.value || '';
+      const initEl = document.getElementById('profilePreviewInitials');
+      if (initEl) initEl.textContent = getUserInitials(nombre || 'U');
+    }
+
+    function toggleProfileDrivePanel(forceOpen) {
+      const panel = document.getElementById('profileDriveUrlPanel');
+      if (!panel) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        setTimeout(() => document.getElementById('profileDriveUrlInput')?.focus(), 30);
+      }
+    }
+
+    function compressImageFileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('El archivo seleccionado no es una imagen válida.'));
+          img.onload = () => {
+            const side = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - side) / 2);
+            const sy = Math.floor((img.height - side) / 2);
+            const attempts = [
+              { size: 256, quality: 0.84 },
+              { size: 256, quality: 0.70 },
+              { size: 192, quality: 0.65 },
+              { size: 160, quality: 0.58 }
+            ];
+            for (const cfg of attempts) {
+              const canvas = document.createElement('canvas');
+              canvas.width = cfg.size;
+              canvas.height = cfg.size;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                reject(new Error('No se pudo procesar la imagen en este navegador.'));
+                return;
+              }
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, cfg.size, cfg.size);
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, cfg.size, cfg.size);
+              const dataUrl = canvas.toDataURL('image/jpeg', cfg.quality);
+              if (dataUrl.length <= 38000) {
+                resolve(dataUrl);
+                return;
+              }
+            }
+            reject(new Error('La imagen sigue siendo muy pesada tras comprimirla. Prueba con otra foto.'));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProfilePhotoFile(event) {
+      setEditProfileError('');
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        setEditProfileError('Selecciona un archivo de imagen válido (JPG, PNG, WEBP o GIF).');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setEditProfileError('La imagen seleccionada supera los 10 MB.');
+        return;
+      }
+      const status = document.getElementById('profilePhotoStatus');
+      if (status) status.textContent = 'Optimizando imagen...';
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file);
+        profileEditorDraft.fotoUrl = dataUrl;
+        const driveInput = document.getElementById('profileDriveUrlInput');
+        if (driveInput) driveInput.value = '';
+        toggleProfileDrivePanel(false);
+        const nombre = document.getElementById('profileNombreInput')?.value || '';
+        updateProfilePreviewUI(nombre, dataUrl);
+        const kb = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
+        if (status) status.textContent = `Foto lista desde tu PC (~${kb} KB). Presiona "Guardar Perfil" para aplicar.`;
+      } catch (err) {
+        setEditProfileError(err.message || 'No se pudo procesar la imagen.');
+        if (status) status.textContent = 'Intenta con otra imagen desde tu PC o un enlace de Google Drive.';
+      }
+    }
+
+    function applyProfileDriveUrl() {
+      setEditProfileError('');
+      const input = document.getElementById('profileDriveUrlInput');
+      const raw = (input?.value || '').trim();
+      if (!raw) {
+        setEditProfileError('Pega un enlace HTTPS de Google Drive o de imagen.');
+        return;
+      }
+      const normalized = normalizeProfilePhotoUrl(raw);
+      if (!normalized || !normalized.startsWith('https://')) {
+        setEditProfileError('Ingresa un enlace HTTPS válido de Google Drive (ej: https://drive.google.com/file/d/.../view).');
+        return;
+      }
+      profileEditorDraft.fotoUrl = normalized;
+      const nombre = document.getElementById('profileNombreInput')?.value || '';
+      updateProfilePreviewUI(nombre, normalized);
+      const status = document.getElementById('profilePhotoStatus');
+      if (status) status.textContent = 'Enlace de Google Drive aplicado. Presiona "Guardar Perfil" para confirmar.';
+    }
+
+    function clearProfilePhoto() {
+      setEditProfileError('');
+      profileEditorDraft.fotoUrl = '';
+      const fileInput = document.getElementById('profilePhotoFileInput');
+      if (fileInput) fileInput.value = '';
+      const driveInput = document.getElementById('profileDriveUrlInput');
+      if (driveInput) driveInput.value = '';
+      const nombre = document.getElementById('profileNombreInput')?.value || '';
+      updateProfilePreviewUI(nombre, '');
+      const status = document.getElementById('profilePhotoStatus');
+      if (status) status.textContent = 'Foto eliminada. Se mostrarán tus iniciales al guardar.';
+    }
+
+    function openEditProfileModal(focusSection = 'profile') {
+      const user = getActiveProfileUser();
+      if (!user) {
+        openLoginModal('Inicia sesión primero para editar tu perfil.');
+        return;
+      }
+      setEditProfileError('');
+      profileEditorDraft.fotoUrl = user.fotoUrl || '';
+
+      const nombreInput = document.getElementById('profileNombreInput');
+      if (nombreInput) nombreInput.value = user.nombre || '';
+      if (document.getElementById('profileEmailDisplay')) document.getElementById('profileEmailDisplay').textContent = user.email || '—';
+      if (document.getElementById('profileRoleDisplay')) document.getElementById('profileRoleDisplay').textContent = user.rol || 'consultor';
+
+      const fileInput = document.getElementById('profilePhotoFileInput');
+      if (fileInput) fileInput.value = '';
+      const driveInput = document.getElementById('profileDriveUrlInput');
+      if (driveInput) {
+        driveInput.value = (user.fotoUrl && user.fotoUrl.startsWith('https://')) ? user.fotoUrl : '';
+      }
+      toggleProfileDrivePanel(focusSection === 'photo' && Boolean(driveInput?.value));
+
+      const status = document.getElementById('profilePhotoStatus');
+      if (status) {
+        status.textContent = user.fotoUrl
+          ? 'Puedes cambiar tu foto desde tu PC, desde Google Drive o quitarla.'
+          : 'Sube una imagen desde tu computador (se optimiza automáticamente) o pega un enlace de Google Drive.';
+      }
+
+      updateProfilePreviewUI(user.nombre || user.email, profileEditorDraft.fotoUrl);
+      document.getElementById('editProfileModal')?.classList.remove('hidden');
+      refreshLucideIcons();
+      if (focusSection === 'profile') {
+        setTimeout(() => nombreInput?.focus(), 40);
+      }
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('editProfileModal')?.classList.add('hidden');
+    }
+
+    async function submitEditProfile(event) {
+      event.preventDefault();
+      setEditProfileError('');
+      const btn = document.getElementById('submitEditProfileBtn');
+      const nombre = (document.getElementById('profileNombreInput')?.value || '').trim();
+      if (nombre.length < 2 || nombre.length > 80) {
+        setEditProfileError('El nombre de usuario debe tener entre 2 y 80 caracteres.');
+        return;
+      }
+
+      // Si el usuario pegó una URL en el input de Drive y olvidó presionar "Aplicar", la aplicamos automáticamente
+      const drivePanel = document.getElementById('profileDriveUrlPanel');
+      const pendingDriveUrl = (document.getElementById('profileDriveUrlInput')?.value || '').trim();
+      if (drivePanel && !drivePanel.classList.contains('hidden') && pendingDriveUrl && !profileEditorDraft.fotoUrl.startsWith('data:image/')) {
+        const normalized = normalizeProfilePhotoUrl(pendingDriveUrl);
+        if (!normalized || !normalized.startsWith('https://')) {
+          setEditProfileError('El enlace de Google Drive ingresado no es válido.');
+          return;
+        }
+        profileEditorDraft.fotoUrl = normalized;
+      }
+
+      const fotoUrl = profileEditorDraft.fotoUrl || '';
+
+      // Modo Demo (sin URL de Apps Script)
+      if (!state.scriptUrl) {
+        const current = loadDemoProfile();
+        saveDemoProfile({ ...current, nombre, fotoUrl });
+        updateAuthUI();
+        closeEditProfileModal();
+        showToast('Perfil actualizado localmente (Modo Demo).', 'success');
+        return;
+      }
+
+      if (!state.authToken) {
+        closeEditProfileModal();
+        openLoginModal('Inicia sesión para guardar los cambios de tu perfil.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const resp = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateProfile',
+            token: state.authToken,
+            data: { nombre, fotoUrl }
+          })
+        });
+        const json = await parseAppsScriptJsonResponse(resp);
+        if (json.status === 'error') {
+          if (isAuthErrorCode(json.code)) {
+            closeEditProfileModal();
+            handleAuthRejection(json.message);
+            return;
+          }
+          if (String(json.message || '').includes('Acción no soportada')) {
+            throw new Error('Tu Web App de Apps Script aún no tiene la acción updateProfile. Copia el código actualizado desde el menú "Apps Script" y publica una Nueva versión.');
+          }
+          throw new Error(json.message || 'No se pudo actualizar el perfil.');
+        }
+        const updatedUser = json.user || { ...state.authUser, nombre, fotoUrl };
+        saveAuthSession(json.token || state.authToken, updatedUser, state.authPersistent);
+        closeEditProfileModal();
+        showToast(json.message || 'Perfil actualizado correctamente.', 'success');
+      } catch (err) {
+        setEditProfileError(err.message || 'No se pudo actualizar el perfil.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar Perfil';
+      }
     }
 
     function openLoginModal(infoMessage = '') {
@@ -2845,7 +3393,7 @@ function jsonResponse_(obj) {
         if (!json.token) {
           throw new Error('El Web App no devolvió token. Verifica que actualizaste API_WEBAPP.gs y publicaste una Nueva versión.');
         }
-        saveAuthSession(json.token, json.user || { email, nombre: email, rol: 'consultor' }, remember);
+        saveAuthSession(json.token, json.user || { email, nombre: email, rol: 'consultor', fotoUrl: '' }, remember);
         if (Array.isArray(json.proyectos)) {
           state.data = normalizeLivePayload(json);
           state.isLiveData = true;
@@ -2870,6 +3418,10 @@ function jsonResponse_(obj) {
     }
 
     function openChangePasswordModal() {
+      if (!state.scriptUrl) {
+        showToast('La modificación de clave requiere sesión conectada a Google Apps Script.', 'info');
+        return;
+      }
       if (!state.authToken) {
         openLoginModal('Inicia sesión primero para cambiar tu contraseña.');
         return;
@@ -5071,6 +5623,7 @@ function jsonResponse_(obj) {
     // DELEGACIÓN DE EVENTOS, MODALES (ESC / BACKDROP) Y ENRUTADOR
     // =========================================================================
     const MODAL_CLOSE_ORDER = [
+      ['editProfileModal', closeEditProfileModal],
       ['changePasswordModal', closeChangePasswordModal],
       ['loginModal', closeLoginModal],
       ['driveViewerModal', closeDriveViewer],
@@ -5185,17 +5738,27 @@ function jsonResponse_(obj) {
         drawerBody.addEventListener('click', handleDelegatedActionClick);
       }
 
-      // Cerrar modales o drawer al hacer clic en el fondo oscuro
+      // Cerrar menú de perfil al hacer clic fuera y modales/drawer al hacer clic en el fondo oscuro
       document.addEventListener('click', (e) => {
+        const profileMenu = document.getElementById('profileDropdownMenu');
+        const userCard = document.getElementById('sidebarUserCard');
+        if (profileMenu && !profileMenu.classList.contains('hidden') && userCard && !userCard.contains(e.target)) {
+          closeProfileMenu();
+        }
         if (e.target && e.target.matches && e.target.matches('[data-modal-backdrop]')) {
           const closer = MODAL_CLOSE_MAP[e.target.id];
           if (closer) closer();
         }
       });
 
-      // Cerrar el modal superior activo o la barra móvil con la tecla Escape
+      // Cerrar el modal superior activo, el menú de perfil o la barra móvil con la tecla Escape
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        const profileMenu = document.getElementById('profileDropdownMenu');
+        if (profileMenu && !profileMenu.classList.contains('hidden')) {
+          closeProfileMenu();
+          return;
+        }
         for (const [id, closeFn] of MODAL_CLOSE_ORDER) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
