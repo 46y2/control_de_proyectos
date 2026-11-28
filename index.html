@@ -27,26 +27,30 @@
   <div class="min-h-screen flex">
     <!-- Barra Lateral -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white dark:bg-[#0e1320] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
-      <div class="p-3.5 space-y-4 overflow-y-auto">
-        <div id="sidebarBrandRow" class="flex items-center justify-between gap-2 px-1">
-          <div class="flex items-center justify-center min-w-0">
-            <div id="sidebarCompactLogo" class="hidden items-center justify-center shrink-0">
-              <img src="assets/outside-logo-black-corto.png" alt="Outside Co." class="w-10 h-10 object-contain block dark:hidden" />
-              <img src="assets/outside-logo-white-corto.png" alt="Outside Co." class="w-10 h-10 object-contain hidden dark:block" />
-            </div>
-            <div class="sidebar-label min-w-0 flex items-center">
-              <img src="assets/outside-logo-black.png" alt="Outside Co. — Non-linear thinkers" class="h-16 w-auto max-w-[178px] object-contain block dark:hidden" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
-              <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-16 w-auto max-w-[178px] object-contain hidden dark:block" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
-            </div>
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Logo alineado a la izquierda con los íconos y centrado verticalmente con el encabezado -->
+        <div class="h-[73px] shrink-0 flex items-center pl-[15px] pr-3 border-b border-slate-200/80 dark:border-slate-800/80 overflow-hidden">
+          <div id="sidebarCompactLogo" class="hidden items-center shrink-0">
+            <img src="assets/outside-logo-black-corto.png" alt="Outside Co." class="h-[58px] w-auto object-contain block dark:hidden" />
+            <img src="assets/outside-logo-white-corto.png" alt="Outside Co." class="h-[58px] w-auto object-contain hidden dark:block" />
           </div>
-          <button type="button" onclick="toggleSidebar()" aria-label="Contraer o expandir barra lateral" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
-            <svg id="collapseIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
+          <div class="sidebar-label flex items-center shrink-0">
+            <img src="assets/outside-logo-black.png" alt="Outside Co. — Non-linear thinkers" class="h-[58px] w-auto object-contain block dark:hidden" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
+            <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-[58px] w-auto object-contain hidden dark:block" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
+          </div>
         </div>
 
-        <nav id="sidebarNav" class="space-y-1"></nav>
+        <!-- Control Contraer/Expandir alineado arriba de Home + Navegación -->
+        <div class="p-3.5 space-y-2 overflow-y-auto flex-1">
+          <button type="button" onclick="toggleSidebar()" title="Contraer o expandir menú" aria-label="Contraer o expandir barra lateral" class="hidden lg:flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-900/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200/60 dark:border-slate-800/70 transition">
+            <span id="collapseIconWrap" class="inline-flex items-center shrink-0 transition-transform duration-200">
+              <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+            </span>
+            <span class="sidebar-label truncate">Contraer menú</span>
+          </button>
+
+          <nav id="sidebarNav" class="space-y-1"></nav>
+        </div>
       </div>
 
       <div class="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
@@ -95,8 +99,8 @@
     <!-- Contenido Principal -->
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Encabezado -->
-      <header class="sticky top-0 z-20 bg-white/85 dark:bg-[#090d16]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 py-3.5">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <header class="sticky top-0 z-20 min-h-[73px] flex items-center bg-white/85 dark:bg-[#090d16]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <button type="button" onclick="openMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1309,36 +1313,27 @@
 
     function applySidebarState() {
       const sb = document.getElementById('sidebar');
-      const icon = document.getElementById('collapseIcon');
+      const iconWrap = document.getElementById('collapseIconWrap');
       const compactLogo = document.getElementById('sidebarCompactLogo');
-      const brandRow = document.getElementById('sidebarBrandRow');
       if (!sb) return;
       if (state.sidebarCollapsed) {
         sb.classList.remove('w-64');
         sb.classList.add('w-20');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
-        if (brandRow) {
-          brandRow.classList.remove('justify-between');
-          brandRow.classList.add('flex-col', 'justify-center');
-        }
         if (compactLogo) {
           compactLogo.classList.remove('hidden');
           compactLogo.classList.add('flex');
         }
-        if (icon) icon.style.transform = 'rotate(180deg)';
+        if (iconWrap) iconWrap.style.transform = 'rotate(180deg)';
       } else {
         sb.classList.remove('w-20');
         sb.classList.add('w-64');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
-        if (brandRow) {
-          brandRow.classList.remove('flex-col', 'justify-center');
-          brandRow.classList.add('justify-between');
-        }
         if (compactLogo) {
           compactLogo.classList.add('hidden');
           compactLogo.classList.remove('flex');
         }
-        if (icon) icon.style.transform = 'rotate(0deg)';
+        if (iconWrap) iconWrap.style.transform = 'rotate(0deg)';
       }
     }
 
