@@ -28,12 +28,15 @@
     <!-- Barra Lateral -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white dark:bg-[#0e1320] border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
       <div class="p-3.5 space-y-4 overflow-y-auto">
-        <div class="flex items-center justify-between gap-2 px-1">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="sidebarCompactLogo" class="hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-base items-center justify-center shadow-md shadow-indigo-600/25 shrink-0">O</div>
+        <div id="sidebarBrandRow" class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center justify-center min-w-0">
+            <div id="sidebarCompactLogo" class="hidden items-center justify-center shrink-0">
+              <img src="assets/outside-logo-black-corto.png" alt="Outside Co." class="w-10 h-10 object-contain block dark:hidden" />
+              <img src="assets/outside-logo-white-corto.png" alt="Outside Co." class="w-10 h-10 object-contain hidden dark:block" />
+            </div>
             <div class="sidebar-label min-w-0 flex items-center">
-              <img src="assets/outside-logo-black.png" alt="Outside Co. — Non-linear thinkers" class="h-10 w-auto object-contain block dark:hidden" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
-              <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-10 w-auto object-contain hidden dark:block" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
+              <img src="assets/outside-logo-black.png" alt="Outside Co. — Non-linear thinkers" class="h-16 w-auto max-w-[178px] object-contain block dark:hidden" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
+              <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-16 w-auto max-w-[178px] object-contain hidden dark:block" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
             </div>
           </div>
           <button type="button" onclick="toggleSidebar()" aria-label="Contraer o expandir barra lateral" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
@@ -66,19 +69,25 @@
             </button>
           </div>
         </div>
-        <button id="sidebarLoginBtn" type="button" onclick="openLoginModal()" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 text-xs font-semibold transition">
+        <button id="sidebarLoginBtn" type="button" onclick="openLoginModal()" title="Iniciar Sesión" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 text-xs font-semibold transition">
           <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
           <span class="sidebar-label truncate">Iniciar Sesión</span>
         </button>
-        <button type="button" onclick="openConfigModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-medium transition">
+        <button type="button" onclick="openConfigModal()" title="Configurar Apps Script" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-medium transition">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="syncStatusText" class="sidebar-label truncate">Demo (Sin URL)</span>
         </button>
-        <button type="button" onclick="toggleTheme()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-          <span class="sidebar-label truncate">Cambiar Tema</span>
+        <button type="button" onclick="toggleTheme()" title="Cambiar entre tema claro y oscuro" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+          <span class="hidden dark:inline-flex items-center text-amber-400 shrink-0">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </span>
+          <span class="inline-flex dark:hidden items-center text-indigo-600 shrink-0">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </span>
+          <span class="sidebar-label truncate">
+            <span class="hidden dark:inline">Modo Claro</span>
+            <span class="inline dark:hidden">Modo Oscuro</span>
+          </span>
         </button>
       </div>
     </aside>
@@ -104,14 +113,6 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="headerAuthBtn" type="button" onclick="onHeaderAuthClick()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
-              <span id="headerAuthBtnIcon" class="inline-flex items-center"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
-              <span id="headerAuthBtnLabel">Acceder</span>
-            </button>
-            <button type="button" onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
-              <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-              <span>Apps Script</span>
-            </button>
             <button type="button" onclick="syncFromAppsScript(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm shadow-indigo-600/25 transition">
               <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -1310,11 +1311,16 @@
       const sb = document.getElementById('sidebar');
       const icon = document.getElementById('collapseIcon');
       const compactLogo = document.getElementById('sidebarCompactLogo');
+      const brandRow = document.getElementById('sidebarBrandRow');
       if (!sb) return;
       if (state.sidebarCollapsed) {
         sb.classList.remove('w-64');
         sb.classList.add('w-20');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
+        if (brandRow) {
+          brandRow.classList.remove('justify-between');
+          brandRow.classList.add('flex-col', 'justify-center');
+        }
         if (compactLogo) {
           compactLogo.classList.remove('hidden');
           compactLogo.classList.add('flex');
@@ -1324,6 +1330,10 @@
         sb.classList.remove('w-20');
         sb.classList.add('w-64');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
+        if (brandRow) {
+          brandRow.classList.remove('flex-col', 'justify-center');
+          brandRow.classList.add('justify-between');
+        }
         if (compactLogo) {
           compactLogo.classList.add('hidden');
           compactLogo.classList.remove('flex');
@@ -2535,9 +2545,6 @@ function jsonResponse_(obj) {
     function updateAuthUI() {
       const card = document.getElementById('sidebarUserCard');
       const loginBtn = document.getElementById('sidebarLoginBtn');
-      const headerBtn = document.getElementById('headerAuthBtn');
-      const headerIcon = document.getElementById('headerAuthBtnIcon');
-      const headerLabel = document.getElementById('headerAuthBtnLabel');
 
       if (state.authToken && state.authUser) {
         const displayName = state.authUser.nombre || state.authUser.email || 'Usuario';
@@ -2547,29 +2554,14 @@ function jsonResponse_(obj) {
         if (document.getElementById('sidebarUserInitials')) document.getElementById('sidebarUserInitials').textContent = getUserInitials(displayName);
         if (document.getElementById('sidebarUserName')) document.getElementById('sidebarUserName').textContent = displayName;
         if (document.getElementById('sidebarUserRole')) document.getElementById('sidebarUserRole').textContent = role;
-        if (headerBtn) headerBtn.classList.remove('hidden');
-        if (headerIcon) headerIcon.innerHTML = '<i data-lucide="user" class="w-3.5 h-3.5"></i>';
-        if (headerLabel) headerLabel.textContent = displayName.split(' ')[0];
       } else if (state.scriptUrl) {
         if (card) card.classList.add('hidden');
         if (loginBtn) loginBtn.classList.remove('hidden');
-        if (headerBtn) headerBtn.classList.remove('hidden');
-        if (headerIcon) headerIcon.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i>';
-        if (headerLabel) headerLabel.textContent = 'Acceder';
       } else {
         if (card) card.classList.add('hidden');
         if (loginBtn) loginBtn.classList.add('hidden');
-        if (headerBtn) headerBtn.classList.add('hidden');
       }
       refreshLucideIcons();
-    }
-
-    function onHeaderAuthClick() {
-      if (state.authToken && state.authUser) {
-        openChangePasswordModal();
-      } else {
-        openLoginModal();
-      }
     }
 
     function openLoginModal(infoMessage = '') {
