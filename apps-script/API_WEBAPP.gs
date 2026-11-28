@@ -234,6 +234,10 @@ function doPost(e) {
       return jsonResponse_(result);
     }
 
+    if (action === 'listDriveFiles') {
+      return jsonResponse_(handleListDriveFiles_(data));
+    }
+
     let message = 'Operación completada en Google Sheets.';
     switch (action) {
       case 'createProyecto':
@@ -742,7 +746,175 @@ function handleCreateComunicacion_(d, authUser) {
   return 'Comunicación ' + nextId + ' registrada en bitácora.';
 }
 
+function escapeDriveQuery_(text) {
+  const bs = String.fromCharCode(92);
+  return String(text || '').split(bs).join(bs + bs).split("'").join(bs + "'");
+}
+
+function extractDriveFolderId_(url) {
+  const s = String(url || '').trim();
+  const reFolders = new RegExp('/folders/([a-zA-Z0-9_-]{10,})', 'i');
+  const reId = new RegExp('[?&]id=([a-zA-Z0-9_-]{10,})', 'i');
+  const m = s.match(reFolders) || s.match(reId);
+  return (m && m[1]) ? m[1] : '';
+}
+
+function getOrCreateEntregablesFolder_() {
+  const folderName = 'Entregables Outside Co.';
+  const it = DriveApp.getFoldersByName(folderName);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(folderName);
+}
+
+function resolveProyectoDriveFolder_(proyectoKey, clienteName) {
+  const key = String(proyectoKey || '').trim().toLowerCase();
+  const cli = String(clienteName || '').trim().toLowerCase();
+  if (!key && !cli) return null;
+  try {
+    const proyectos = readSheetObjects_('proyectos');
+    const match = proyectos.find(function (p) {
+      const pid = String(p['ID Proyecto'] || p.id || '').trim().toLowerCase();
+      const pini = String(p['Nombre Iniciativa'] || p.iniciativa || '').trim().toLowerCase();
+      const pcli = String(p['Cliente'] || p.cliente || '').trim().toLowerCase();
+      if (key && (pid === key || pini === key)) return true;
+      if (!key && cli && pcli === cli) return true;
+      return false;
+    });
+    if (match) {
+      const folderUrl = match['Carpeta Drive Proyecto'] || match.driveUrl || '';
+      const folderId = extractDriveFolderId_(folderUrl);
+      if (folderId) {
+        return DriveApp.getFolderById(folderId);
+      }
+    }
+  } catch (err) {
+    // Fallback a carpeta general
+  }
+  return null;
+}
+
+function mapDriveFileDto_(f) {
+  let updatedAt = '';
+  try {
+    const dt = f.getLastUpdated();
+    if (dt) updatedAt = Utilities.formatDate(dt, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  } catch (e) {}
+  return {
+    id: f.getId(),
+    name: f.getName(),
+    mimeType: f.getMimeType(),
+    url: f.getUrl(),
+    size: f.getSize(),
+    updatedAt: updatedAt
+  };
+}
+
+function handleListDriveFiles_(data) {
+  const d = data || {};
+  const query = String(d.query || '').trim();
+  const queryLow = query.toLowerCase();
+  const limit = Math.min(50, Math.max(10, Number(d.limit) || 30));
+  const requestedFolderId = String(d.folderId || '').trim();
+  const projectFolderId = (!requestedFolderId && !d.ignoreProjectFolder && !query)
+    ? extractDriveFolderId_(d.projectDriveUrl || '')
+    : '';
+  const targetFolderId = requestedFolderId || projectFolderId;
+
+  let activeFolder = null;
+  if (targetFolderId) {
+    try {
+      activeFolder = DriveApp.getFolderById(targetFolderId);
+    } catch (e) {
+      activeFolder = null;
+    }
+  }
+
+  const folders = [];
+  const files = [];
+
+  if (activeFolder) {
+    const fIter = activeFolder.getFolders();
+    while (fIter.hasNext() && folders.length < 25) {
+      const fld = fIter.next();
+      if (fld.isTrashed()) continue;
+      if (queryLow && fld.getName().toLowerCase().indexOf(queryLow) === -1) continue;
+      folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = activeFolder.getFiles();
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.isTrashed()) continue;
+      if (queryLow && f.getName().toLowerCase().indexOf(queryLow) === -1) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  } else if (query) {
+    const qEsc = escapeDriveQuery_(query);
+    const fIter = DriveApp.searchFolders("trashed = false and title contains '" + qEsc + "'");
+    while (fIter.hasNext() && folders.length < 15) {
+      const fld = fIter.next();
+      folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = DriveApp.searchFiles("trashed = false and title contains '" + qEsc + "'");
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.getMimeType() === MimeType.FOLDER) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  } else {
+    const rootFolders = DriveApp.getRootFolder().getFolders();
+    while (rootFolders.hasNext() && folders.length < 15) {
+      const fld = rootFolders.next();
+      if (!fld.isTrashed()) folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = DriveApp.searchFiles('trashed = false');
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.getMimeType() === MimeType.FOLDER) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  }
+
+  folders.sort(function (a, b) {
+    return a.name.localeCompare(b.name, 'es');
+  });
+
+  return {
+    status: 'ok',
+    folderId: activeFolder ? activeFolder.getId() : '',
+    folderName: activeFolder ? activeFolder.getName() : 'Mi Drive',
+    folders: folders,
+    files: files
+  };
+}
+
 function handleCreateEntregable_(d, authUser) {
+  let driveUrl = String(d.driveUrl || '').trim();
+  let uploadedToDrive = false;
+
+  if (d.fileBase64 && d.fileName) {
+    const cleanName = String(d.fileName || 'entregable').trim();
+    const mimeType = String(d.fileMimeType || 'application/octet-stream').trim();
+    const bytes = Utilities.base64Decode(String(d.fileBase64));
+    const blob = Utilities.newBlob(bytes, mimeType, cleanName);
+    let targetFolder = null;
+    if (d.driveFolderId) {
+      try {
+        targetFolder = DriveApp.getFolderById(String(d.driveFolderId).trim());
+      } catch (e) {
+        targetFolder = null;
+      }
+    }
+    if (!targetFolder) {
+      targetFolder = resolveProyectoDriveFolder_(d.proyecto, d.cliente) || getOrCreateEntregablesFolder_();
+    }
+    const createdFile = targetFolder.createFile(blob);
+    try {
+      createdFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {}
+    driveUrl = createdFile.getUrl();
+    uploadedToDrive = true;
+  }
+
   const sheet = getOrCreateSheet_('entregables');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.entregables.idHeaders, 'DOC');
   appendRecord_(sheet, {
@@ -750,15 +922,17 @@ function handleCreateEntregable_(d, authUser) {
     'Cliente': d.cliente || '',
     'Proyecto': d.proyecto || '',
     'Categoría': d.categoria || 'Entregable Final',
-    'Nombre Documento': d.titulo || '',
+    'Nombre Documento': d.titulo || d.fileName || '',
     'Versión': d.version || 'v1.0',
     'Estado': d.estadoDoc || d.estado || 'Borrador',
     'Fecha': d.fecha || todayIso_(),
-    'Enlace / Ubicación Drive': d.driveUrl || '',
+    'Enlace / Ubicación Drive': driveUrl,
     'Responsable': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Notas de Respaldo': d.notas || ''
   });
-  return 'Entregable ' + nextId + ' vinculado en Google Sheets.';
+  return uploadedToDrive
+    ? 'Entregable ' + nextId + ' subido a Drive y vinculado en Google Sheets.'
+    : 'Entregable ' + nextId + ' vinculado en Google Sheets.';
 }
 
 function handleUpdateEntregable_(d) {

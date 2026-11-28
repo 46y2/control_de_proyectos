@@ -677,25 +677,31 @@
 
   <!-- Modal Vincular Entregable -->
   <div id="createDocModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-bold">Vincular Entregable / Respaldo Drive</h3>
+    <div class="w-full max-w-xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Gestión Documental · PC &amp; Google Drive</span>
+          <h3 class="text-base font-bold">Vincular Entregable</h3>
+        </div>
         <button type="button" onclick="closeCreateDocModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <form onsubmit="submitCreateDoc(event)" class="p-5 space-y-3 text-xs">
+      <form onsubmit="submitCreateDoc(event)" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div id="newDocErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Cliente *</label>
-            <input id="newDocCliente" type="text" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            <label for="newDocCliente" class="block font-semibold mb-1">Cliente *</label>
+            <input id="newDocCliente" type="text" list="newDocClientesList" required oninput="onNewDocClienteInput()" placeholder="Selecciona o escribe un cliente" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 focus:outline-none focus:border-indigo-500" />
+            <datalist id="newDocClientesList"></datalist>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Proyecto</label>
-            <input id="newDocProyecto" type="text" placeholder="PRJ-001" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            <label for="newDocProyecto" class="block font-semibold mb-1">Proyecto</label>
+            <input id="newDocProyecto" type="text" list="newDocProyectosList" placeholder="PRJ-001 (opcional)" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 focus:outline-none focus:border-indigo-500" />
+            <datalist id="newDocProyectosList"></datalist>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Categoría</label>
+            <label for="newDocCategoria" class="block font-semibold mb-1">Categoría</label>
             <select id="newDocCategoria" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2">
               <option value="Benchmark Report">Benchmark Report</option>
               <option value="Presentación Comercial">Presentación Comercial</option>
@@ -706,11 +712,11 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Versión</label>
+            <label for="newDocVersion" class="block font-semibold mb-1">Versión</label>
             <input id="newDocVersion" type="text" value="v1.0" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Estado</label>
+            <label for="newDocEstado" class="block font-semibold mb-1">Estado</label>
             <select id="newDocEstado" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2">
               <option value="Borrador">Borrador</option>
               <option value="Revisión Interna">Revisión Interna</option>
@@ -719,21 +725,78 @@
             </select>
           </div>
         </div>
+
+        <!-- Origen del Archivo (PC o Google Drive, sin pegar enlace) -->
+        <div id="newDocDropzone" ondragover="handleNewDocDragOver(event)" ondragleave="handleNewDocDragLeave(event)" ondrop="handleNewDocDrop(event)" class="rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-dashed border-slate-300 dark:border-slate-700 p-3.5 space-y-2.5 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-800 dark:text-slate-100">Archivo del Entregable *</div>
+              <p id="newDocSourceHint" class="text-[11px] text-slate-500 dark:text-slate-400">Sube un archivo desde tu computador o selecciónalo directamente desde Google Drive.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <input id="newDocFileInput" type="file" onchange="handleNewDocPcFile(event)" class="hidden" />
+              <button type="button" onclick="document.getElementById('newDocFileInput')?.click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Desde PC</span>
+              </button>
+              <button type="button" onclick="toggleNewDocDrivePanel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">
+                <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-sky-500"></i>
+                <span>Desde Drive</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Archivo seleccionado -->
+          <div id="newDocSelectedCard" class="hidden rounded-xl bg-white dark:bg-slate-900 border border-indigo-500/40 px-3 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <i data-lucide="file-check-2" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div id="newDocSelectedName" class="font-semibold text-slate-800 dark:text-slate-100 truncate"></div>
+                <div id="newDocSelectedMeta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></div>
+              </div>
+            </div>
+            <button type="button" onclick="clearNewDocSelection()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-medium shrink-0 transition" title="Quitar archivo">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Quitar</span>
+            </button>
+          </div>
+
+          <!-- Explorador inline de Google Drive -->
+          <div id="newDocDrivePanel" class="hidden pt-2.5 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <input id="newDocDriveSearchInput" type="text" placeholder="Buscar archivo en Google Drive..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchNewDocDriveFiles();}" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 pl-3 pr-8 py-1.5 text-xs focus:outline-none focus:border-sky-500" />
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+              <button type="button" onclick="searchNewDocDriveFiles()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shrink-0 transition">Buscar</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button id="newDocDriveBackBtn" type="button" onclick="navigateNewDocDriveBack()" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold transition">
+                  <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                  <span>Volver</span>
+                </button>
+                <span id="newDocDriveBreadcrumb" class="font-medium text-slate-600 dark:text-slate-300 truncate">Mi Drive</span>
+              </div>
+              <button type="button" onclick="loadNewDocDriveFiles({ folderId: '', ignoreProjectFolder: true, resetStack: true })" class="text-sky-600 dark:text-sky-400 hover:underline font-medium shrink-0">Ver todo Drive</button>
+            </div>
+            <div id="newDocDriveList" class="max-h-44 overflow-y-auto rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+          </div>
+        </div>
+
         <div>
-          <label class="block font-semibold mb-1">Nombre del Documento *</label>
-          <input id="newDocTitulo" type="text" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+          <label for="newDocTitulo" class="block font-semibold mb-1">Nombre del Entregable *</label>
+          <input id="newDocTitulo" type="text" required placeholder="Se completa automáticamente con el nombre del archivo" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Enlace Google Drive</label>
-          <input id="newDocUrl" type="url" placeholder="https://drive.google.com/file/d/..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Notas de Respaldo</label>
+          <label for="newDocNotas" class="block font-semibold mb-1">Notas de Respaldo</label>
           <input id="newDocNotas" type="text" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
         </div>
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
           <button type="button" onclick="closeCreateDocModal()" class="px-4 py-2 rounded-xl font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Vincular Entregable</button>
+          <button id="submitCreateDocBtn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Vincular Entregable</button>
         </div>
       </form>
     </div>
@@ -2086,6 +2149,10 @@ function doPost(e) {
       return jsonResponse_(result);
     }
 
+    if (action === 'listDriveFiles') {
+      return jsonResponse_(handleListDriveFiles_(data));
+    }
+
     let message = 'Operación completada en Google Sheets.';
     switch (action) {
       case 'createProyecto':
@@ -2594,7 +2661,175 @@ function handleCreateComunicacion_(d, authUser) {
   return 'Comunicación ' + nextId + ' registrada en bitácora.';
 }
 
+function escapeDriveQuery_(text) {
+  const bs = String.fromCharCode(92);
+  return String(text || '').split(bs).join(bs + bs).split("'").join(bs + "'");
+}
+
+function extractDriveFolderId_(url) {
+  const s = String(url || '').trim();
+  const reFolders = new RegExp('/folders/([a-zA-Z0-9_-]{10,})', 'i');
+  const reId = new RegExp('[?&]id=([a-zA-Z0-9_-]{10,})', 'i');
+  const m = s.match(reFolders) || s.match(reId);
+  return (m && m[1]) ? m[1] : '';
+}
+
+function getOrCreateEntregablesFolder_() {
+  const folderName = 'Entregables Outside Co.';
+  const it = DriveApp.getFoldersByName(folderName);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(folderName);
+}
+
+function resolveProyectoDriveFolder_(proyectoKey, clienteName) {
+  const key = String(proyectoKey || '').trim().toLowerCase();
+  const cli = String(clienteName || '').trim().toLowerCase();
+  if (!key && !cli) return null;
+  try {
+    const proyectos = readSheetObjects_('proyectos');
+    const match = proyectos.find(function (p) {
+      const pid = String(p['ID Proyecto'] || p.id || '').trim().toLowerCase();
+      const pini = String(p['Nombre Iniciativa'] || p.iniciativa || '').trim().toLowerCase();
+      const pcli = String(p['Cliente'] || p.cliente || '').trim().toLowerCase();
+      if (key && (pid === key || pini === key)) return true;
+      if (!key && cli && pcli === cli) return true;
+      return false;
+    });
+    if (match) {
+      const folderUrl = match['Carpeta Drive Proyecto'] || match.driveUrl || '';
+      const folderId = extractDriveFolderId_(folderUrl);
+      if (folderId) {
+        return DriveApp.getFolderById(folderId);
+      }
+    }
+  } catch (err) {
+    // Fallback a carpeta general
+  }
+  return null;
+}
+
+function mapDriveFileDto_(f) {
+  let updatedAt = '';
+  try {
+    const dt = f.getLastUpdated();
+    if (dt) updatedAt = Utilities.formatDate(dt, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  } catch (e) {}
+  return {
+    id: f.getId(),
+    name: f.getName(),
+    mimeType: f.getMimeType(),
+    url: f.getUrl(),
+    size: f.getSize(),
+    updatedAt: updatedAt
+  };
+}
+
+function handleListDriveFiles_(data) {
+  const d = data || {};
+  const query = String(d.query || '').trim();
+  const queryLow = query.toLowerCase();
+  const limit = Math.min(50, Math.max(10, Number(d.limit) || 30));
+  const requestedFolderId = String(d.folderId || '').trim();
+  const projectFolderId = (!requestedFolderId && !d.ignoreProjectFolder && !query)
+    ? extractDriveFolderId_(d.projectDriveUrl || '')
+    : '';
+  const targetFolderId = requestedFolderId || projectFolderId;
+
+  let activeFolder = null;
+  if (targetFolderId) {
+    try {
+      activeFolder = DriveApp.getFolderById(targetFolderId);
+    } catch (e) {
+      activeFolder = null;
+    }
+  }
+
+  const folders = [];
+  const files = [];
+
+  if (activeFolder) {
+    const fIter = activeFolder.getFolders();
+    while (fIter.hasNext() && folders.length < 25) {
+      const fld = fIter.next();
+      if (fld.isTrashed()) continue;
+      if (queryLow && fld.getName().toLowerCase().indexOf(queryLow) === -1) continue;
+      folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = activeFolder.getFiles();
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.isTrashed()) continue;
+      if (queryLow && f.getName().toLowerCase().indexOf(queryLow) === -1) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  } else if (query) {
+    const qEsc = escapeDriveQuery_(query);
+    const fIter = DriveApp.searchFolders("trashed = false and title contains '" + qEsc + "'");
+    while (fIter.hasNext() && folders.length < 15) {
+      const fld = fIter.next();
+      folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = DriveApp.searchFiles("trashed = false and title contains '" + qEsc + "'");
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.getMimeType() === MimeType.FOLDER) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  } else {
+    const rootFolders = DriveApp.getRootFolder().getFolders();
+    while (rootFolders.hasNext() && folders.length < 15) {
+      const fld = rootFolders.next();
+      if (!fld.isTrashed()) folders.push({ id: fld.getId(), name: fld.getName() });
+    }
+    const fileIter = DriveApp.searchFiles('trashed = false');
+    while (fileIter.hasNext() && files.length < limit) {
+      const f = fileIter.next();
+      if (f.getMimeType() === MimeType.FOLDER) continue;
+      files.push(mapDriveFileDto_(f));
+    }
+  }
+
+  folders.sort(function (a, b) {
+    return a.name.localeCompare(b.name, 'es');
+  });
+
+  return {
+    status: 'ok',
+    folderId: activeFolder ? activeFolder.getId() : '',
+    folderName: activeFolder ? activeFolder.getName() : 'Mi Drive',
+    folders: folders,
+    files: files
+  };
+}
+
 function handleCreateEntregable_(d, authUser) {
+  let driveUrl = String(d.driveUrl || '').trim();
+  let uploadedToDrive = false;
+
+  if (d.fileBase64 && d.fileName) {
+    const cleanName = String(d.fileName || 'entregable').trim();
+    const mimeType = String(d.fileMimeType || 'application/octet-stream').trim();
+    const bytes = Utilities.base64Decode(String(d.fileBase64));
+    const blob = Utilities.newBlob(bytes, mimeType, cleanName);
+    let targetFolder = null;
+    if (d.driveFolderId) {
+      try {
+        targetFolder = DriveApp.getFolderById(String(d.driveFolderId).trim());
+      } catch (e) {
+        targetFolder = null;
+      }
+    }
+    if (!targetFolder) {
+      targetFolder = resolveProyectoDriveFolder_(d.proyecto, d.cliente) || getOrCreateEntregablesFolder_();
+    }
+    const createdFile = targetFolder.createFile(blob);
+    try {
+      createdFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {}
+    driveUrl = createdFile.getUrl();
+    uploadedToDrive = true;
+  }
+
   const sheet = getOrCreateSheet_('entregables');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.entregables.idHeaders, 'DOC');
   appendRecord_(sheet, {
@@ -2602,15 +2837,17 @@ function handleCreateEntregable_(d, authUser) {
     'Cliente': d.cliente || '',
     'Proyecto': d.proyecto || '',
     'Categoría': d.categoria || 'Entregable Final',
-    'Nombre Documento': d.titulo || '',
+    'Nombre Documento': d.titulo || d.fileName || '',
     'Versión': d.version || 'v1.0',
     'Estado': d.estadoDoc || d.estado || 'Borrador',
     'Fecha': d.fecha || todayIso_(),
-    'Enlace / Ubicación Drive': d.driveUrl || '',
+    'Enlace / Ubicación Drive': driveUrl,
     'Responsable': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Notas de Respaldo': d.notas || ''
   });
-  return 'Entregable ' + nextId + ' vinculado en Google Sheets.';
+  return uploadedToDrive
+    ? 'Entregable ' + nextId + ' subido a Drive y vinculado en Google Sheets.'
+    : 'Entregable ' + nextId + ' vinculado en Google Sheets.';
 }
 
 function handleUpdateEntregable_(d) {
@@ -3913,12 +4150,12 @@ function jsonResponse_(obj) {
       document.getElementById('viewerDocCliente').textContent = doc.cliente || '—';
       document.getElementById('viewerDocResponsable').textContent = doc.responsable || '—';
       document.getElementById('viewerDocNotas').textContent = doc.notas || '—';
-      const safeExternalUrl = sanitizeHttpsUrl(doc.driveUrl) || 'https://drive.google.com';
+      const safeExternalUrl = sanitizeHttpsUrl(doc.driveUrl) || doc.localPreviewUrl || 'https://drive.google.com';
       const ext = document.getElementById('viewerExternalLink');
       if (ext) ext.href = safeExternalUrl;
       const iframe = document.getElementById('drivePreviewIframe');
       const fb = document.getElementById('drivePreviewFallback');
-      const prev = sanitizeHttpsUrl(doc.previewUrl) || toDrivePreviewUrl(doc.driveUrl);
+      const prev = sanitizeHttpsUrl(doc.previewUrl) || toDrivePreviewUrl(doc.driveUrl) || doc.localPreviewUrl || '';
       if (prev && iframe) {
         iframe.src = prev;
         fb?.classList.add('hidden');
@@ -5000,46 +5237,517 @@ function jsonResponse_(obj) {
       }
     }
 
-    function openCreateDocModal() { document.getElementById('createDocModal')?.classList.remove('hidden'); }
-    function closeCreateDocModal() { document.getElementById('createDocModal')?.classList.add('hidden'); }
+    const docUploadDraft = {
+      mode: '',
+      fileName: '',
+      fileMimeType: '',
+      fileSize: 0,
+      fileBase64: '',
+      localPreviewUrl: '',
+      driveUrl: '',
+      driveFileId: '',
+      autoFilledTitle: '',
+      driveStack: [],
+      currentFolderId: '',
+      currentFolderName: 'Mi Drive',
+      driveItems: { folders: [], files: [] }
+    };
+
+    function setNewDocError(msg) {
+      const box = document.getElementById('newDocErrorBox');
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function formatFileSizeShort(bytes) {
+      const b = Number(bytes) || 0;
+      if (!b) return '';
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
+      return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function formatDriveMimeLabel(mimeType) {
+      const m = String(mimeType || '').toLowerCase();
+      if (m.includes('presentation') || m.includes('powerpoint')) return 'Presentación';
+      if (m.includes('spreadsheet') || m.includes('excel') || m.includes('csv')) return 'Planilla';
+      if (m.includes('document') || m.includes('word')) return 'Documento';
+      if (m.includes('pdf')) return 'PDF';
+      if (m.startsWith('image/')) return 'Imagen';
+      return 'Archivo Drive';
+    }
+
+    function populateNewDocClientProjectLists() {
+      const clientListEl = document.getElementById('newDocClientesList');
+      if (clientListEl) {
+        const clientMap = new Map();
+        const addCli = (raw) => {
+          const clean = String(raw || '').trim();
+          if (!clean) return;
+          const low = clean.toLowerCase();
+          if (!clientMap.has(low)) clientMap.set(low, clean);
+        };
+        (state.data.clientes || []).forEach(c => addCli(c.empresa));
+        (state.data.proyectos || []).forEach(p => addCli(p.cliente));
+        (state.data.entregables || []).forEach(d => addCli(d.cliente));
+        (state.data.comunicaciones || []).forEach(m => addCli(m.cliente));
+        (state.data.calendario || []).forEach(ev => addCli(ev.cliente));
+        const clients = Array.from(clientMap.values()).sort((a, b) => a.localeCompare(b, 'es'));
+        clientListEl.innerHTML = clients.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+      refreshNewDocProyectosDatalist();
+    }
+
+    function refreshNewDocProyectosDatalist() {
+      const projListEl = document.getElementById('newDocProyectosList');
+      if (!projListEl) return;
+      const cliLow = (document.getElementById('newDocCliente')?.value || '').trim().toLowerCase();
+      const all = state.data.proyectos || [];
+      const matching = cliLow ? all.filter(p => String(p.cliente || '').trim().toLowerCase() === cliLow) : all;
+      const source = matching.length > 0 ? matching : all;
+      projListEl.innerHTML = source.map(p => {
+        const key = getProjectFilterKey(p);
+        const label = formatProjectOptionLabel(p);
+        return `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`;
+      }).join('');
+    }
+
+    function onNewDocClienteInput() {
+      refreshNewDocProyectosDatalist();
+    }
+
+    function applyDefaultDocTitle(fileName) {
+      const titleEl = document.getElementById('newDocTitulo');
+      if (!titleEl || !fileName) return;
+      const cur = titleEl.value.trim();
+      if (!cur || cur === docUploadDraft.autoFilledTitle) {
+        titleEl.value = fileName;
+        docUploadDraft.autoFilledTitle = fileName;
+      }
+    }
+
+    function updateNewDocSelectionUI() {
+      const card = document.getElementById('newDocSelectedCard');
+      const nameEl = document.getElementById('newDocSelectedName');
+      const metaEl = document.getElementById('newDocSelectedMeta');
+      const hintEl = document.getElementById('newDocSourceHint');
+      const hasSelection = Boolean(docUploadDraft.mode && docUploadDraft.fileName);
+
+      if (card) card.classList.toggle('hidden', !hasSelection);
+      if (hasSelection) {
+        if (nameEl) nameEl.textContent = docUploadDraft.fileName;
+        const sizeLabel = formatFileSizeShort(docUploadDraft.fileSize);
+        if (metaEl) {
+          metaEl.textContent = docUploadDraft.mode === 'pc'
+            ? `Desde tu PC${sizeLabel ? ` · ${sizeLabel}` : ''} · Se subirá a Google Drive al vincular`
+            : `Google Drive · ${formatDriveMimeLabel(docUploadDraft.fileMimeType)}${sizeLabel ? ` · ${sizeLabel}` : ''}`;
+        }
+        if (hintEl) hintEl.textContent = 'Archivo listo. Puedes cambiarlo desde PC o Drive antes de guardar.';
+      } else {
+        if (hintEl) hintEl.textContent = 'Sube un archivo desde tu computador o selecciónalo directamente desde Google Drive.';
+      }
+      refreshLucideIcons();
+    }
+
+    function clearNewDocSelection(keepTitle = false) {
+      setNewDocError('');
+      const titleEl = document.getElementById('newDocTitulo');
+      if (!keepTitle && titleEl && titleEl.value.trim() === docUploadDraft.autoFilledTitle) {
+        titleEl.value = '';
+      }
+      docUploadDraft.mode = '';
+      docUploadDraft.fileName = '';
+      docUploadDraft.fileMimeType = '';
+      docUploadDraft.fileSize = 0;
+      docUploadDraft.fileBase64 = '';
+      docUploadDraft.localPreviewUrl = '';
+      docUploadDraft.driveUrl = '';
+      docUploadDraft.driveFileId = '';
+      docUploadDraft.autoFilledTitle = '';
+      const fileInput = document.getElementById('newDocFileInput');
+      if (fileInput) fileInput.value = '';
+      updateNewDocSelectionUI();
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processNewDocPcFile(file) {
+      setNewDocError('');
+      if (!file) return;
+      const maxBytes = 20 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        setNewDocError('El archivo supera el máximo permitido de 20 MB para subirlo vía Apps Script.');
+        return;
+      }
+      const hintEl = document.getElementById('newDocSourceHint');
+      if (hintEl) hintEl.textContent = `Preparando "${file.name}"...`;
+
+      try {
+        const base64 = state.scriptUrl ? await readFileAsBase64(file) : '';
+        const localPreviewUrl = !state.scriptUrl ? URL.createObjectURL(file) : '';
+        docUploadDraft.mode = 'pc';
+        docUploadDraft.fileName = file.name;
+        docUploadDraft.fileMimeType = file.type || 'application/octet-stream';
+        docUploadDraft.fileSize = file.size || 0;
+        docUploadDraft.fileBase64 = base64;
+        docUploadDraft.localPreviewUrl = localPreviewUrl;
+        docUploadDraft.driveUrl = '';
+        docUploadDraft.driveFileId = '';
+        applyDefaultDocTitle(file.name);
+        toggleNewDocDrivePanel(false);
+        updateNewDocSelectionUI();
+      } catch (err) {
+        setNewDocError(err.message || 'No se pudo cargar el archivo desde tu PC.');
+        updateNewDocSelectionUI();
+      }
+    }
+
+    function handleNewDocPcFile(event) {
+      const file = event?.target?.files?.[0];
+      if (file) processNewDocPcFile(file);
+    }
+
+    function handleNewDocDragOver(event) {
+      event.preventDefault();
+      const dz = document.getElementById('newDocDropzone');
+      if (dz) dz.classList.add('border-indigo-500', 'bg-indigo-500/5');
+    }
+
+    function handleNewDocDragLeave(event) {
+      const dz = document.getElementById('newDocDropzone');
+      if (dz) dz.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+    }
+
+    function handleNewDocDrop(event) {
+      event.preventDefault();
+      handleNewDocDragLeave(event);
+      const file = event?.dataTransfer?.files?.[0];
+      if (file) processNewDocPcFile(file);
+    }
+
+    function toggleNewDocDrivePanel(forceOpen) {
+      const panel = document.getElementById('newDocDrivePanel');
+      if (!panel) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        const projKey = (document.getElementById('newDocProyecto')?.value || '').trim();
+        const proj = projKey ? findProyectoByKey(projKey) : null;
+        loadNewDocDriveFiles({
+          folderId: '',
+          projectDriveUrl: proj?.driveUrl || '',
+          resetStack: true
+        });
+        setTimeout(() => document.getElementById('newDocDriveSearchInput')?.focus(), 40);
+      }
+      refreshLucideIcons();
+    }
+
+    function getDemoDriveListing(query = '') {
+      const q = query.trim().toLowerCase();
+      const sampleFiles = [
+        { id: 'demo-drv-1', name: 'Benchmark_Aeropuertos_2026.pdf', mimeType: 'application/pdf', url: 'https://drive.google.com/file/d/1DemoOutsideBenchmark/view', size: 2450000, updatedAt: '2026-11-20' },
+        { id: 'demo-drv-2', name: 'Propuesta_Comercial_Loyalty_v3.pptx', mimeType: 'application/vnd.google-apps.presentation', url: 'https://drive.google.com/file/d/1DemoOutsidePropuesta/view', size: 4120000, updatedAt: '2026-11-22' },
+        { id: 'demo-drv-3', name: 'Modelo_Unit_Economics_Suscripcion.xlsx', mimeType: 'application/vnd.google-apps.spreadsheet', url: 'https://drive.google.com/file/d/1DemoOutsideModelo/view', size: 890000, updatedAt: '2026-11-25' },
+        { id: 'demo-drv-4', name: 'Minuta_Comite_Ejecutivo.docx', mimeType: 'application/vnd.google-apps.document', url: 'https://drive.google.com/file/d/1DemoOutsideMinuta/view', size: 320000, updatedAt: '2026-11-26' }
+      ];
+      return {
+        folderId: '',
+        folderName: 'Mi Drive (Demo)',
+        folders: [],
+        files: q ? sampleFiles.filter(f => f.name.toLowerCase().includes(q)) : sampleFiles
+      };
+    }
+
+    function renderNewDocDriveList(folders, files, folderName, isDemoMode = false) {
+      const listEl = document.getElementById('newDocDriveList');
+      const bcEl = document.getElementById('newDocDriveBreadcrumb');
+      const backBtn = document.getElementById('newDocDriveBackBtn');
+      if (bcEl) bcEl.textContent = folderName || 'Mi Drive';
+      if (backBtn) backBtn.classList.toggle('hidden', docUploadDraft.driveStack.length === 0);
+      if (!listEl) return;
+
+      docUploadDraft.driveItems = { folders: folders || [], files: files || [] };
+
+      const demoNote = isDemoMode
+        ? '<div class="px-3 py-2 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-medium">Modo Demo: conecta Google Apps Script para explorar tus carpetas y archivos reales de Google Drive.</div>'
+        : '';
+
+      const folderRows = (folders || []).map((fld, idx) => `
+        <button type="button" onclick="openNewDocDriveFolder(${idx})" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800/80 transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="folder" class="w-4 h-4 text-amber-500 shrink-0"></i>
+            <span class="font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(fld.name)}</span>
+          </div>
+          <span class="text-[10px] text-slate-400 shrink-0">Abrir</span>
+        </button>
+      `).join('');
+
+      const fileRows = (files || []).map((f, idx) => {
+        const isSelected = docUploadDraft.mode === 'drive' && docUploadDraft.driveFileId && docUploadDraft.driveFileId === f.id;
+        const sizeLabel = formatFileSizeShort(f.size);
+        return `
+          <button type="button" onclick="selectNewDocDriveFile(${idx})" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-indigo-500/10 transition ${isSelected ? 'bg-indigo-500/15' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="file-text" class="w-4 h-4 text-sky-500 shrink-0"></i>
+              <div class="min-w-0">
+                <div class="font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(f.name)}</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(formatDriveMimeLabel(f.mimeType))}${sizeLabel ? ` · ${sizeLabel}` : ''}${f.updatedAt ? ` · ${escapeHtml(f.updatedAt)}` : ''}</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold ${isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-sky-600 dark:text-sky-400'} shrink-0">${isSelected ? 'Seleccionado' : 'Elegir'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const emptyState = (!folderRows && !fileRows)
+        ? '<div class="px-3 py-6 text-center text-[11px] text-slate-500 dark:text-slate-400">No se encontraron archivos en esta ubicación.</div>'
+        : '';
+
+      listEl.innerHTML = demoNote + folderRows + fileRows + emptyState;
+      refreshLucideIcons();
+    }
+
+    async function loadNewDocDriveFiles(opts = {}) {
+      setNewDocError('');
+      const listEl = document.getElementById('newDocDriveList');
+      const query = opts.query !== undefined
+        ? opts.query
+        : (document.getElementById('newDocDriveSearchInput')?.value || '').trim();
+
+      if (opts.resetStack) {
+        docUploadDraft.driveStack = [];
+      }
+
+      if (!state.scriptUrl) {
+        const demo = getDemoDriveListing(query);
+        docUploadDraft.currentFolderId = demo.folderId;
+        docUploadDraft.currentFolderName = demo.folderName;
+        renderNewDocDriveList(demo.folders, demo.files, demo.folderName, true);
+        return;
+      }
+
+      if (!state.authToken) {
+        closeCreateDocModal();
+        openLoginModal('Inicia sesión para explorar tus archivos de Google Drive.');
+        return;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = '<div class="px-3 py-6 text-center text-[11px] text-slate-500 dark:text-slate-400">Cargando archivos de Google Drive...</div>';
+      }
+
+      try {
+        const resp = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'listDriveFiles',
+            token: state.authToken,
+            data: {
+              query,
+              folderId: opts.folderId || '',
+              projectDriveUrl: opts.projectDriveUrl || '',
+              ignoreProjectFolder: Boolean(opts.ignoreProjectFolder),
+              limit: 30
+            }
+          })
+        });
+        const json = await parseAppsScriptJsonResponse(resp);
+        if (json.status === 'error') {
+          if (isAuthErrorCode(json.code)) {
+            closeCreateDocModal();
+            handleAuthRejection(json.message);
+            return;
+          }
+          if (String(json.message || '').includes('Acción no soportada')) {
+            throw new Error('Tu Web App de Apps Script aún no tiene la acción listDriveFiles. Copia el código actualizado desde "Configurar URL Apps Script" y publica una Nueva versión.');
+          }
+          throw new Error(json.message || 'No se pudieron listar los archivos de Google Drive.');
+        }
+        docUploadDraft.currentFolderId = json.folderId || '';
+        docUploadDraft.currentFolderName = json.folderName || 'Mi Drive';
+        renderNewDocDriveList(json.folders || [], json.files || [], docUploadDraft.currentFolderName, false);
+      } catch (err) {
+        if (listEl) {
+          listEl.innerHTML = `<div class="px-3 py-4 text-center text-[11px] text-rose-600 dark:text-rose-400">${escapeHtml(err.message || 'Error al consultar Google Drive.')}</div>`;
+        }
+      }
+    }
+
+    function searchNewDocDriveFiles() {
+      const q = (document.getElementById('newDocDriveSearchInput')?.value || '').trim();
+      loadNewDocDriveFiles({
+        query: q,
+        folderId: docUploadDraft.currentFolderId,
+        ignoreProjectFolder: true
+      });
+    }
+
+    function openNewDocDriveFolder(folderIdx) {
+      const fld = docUploadDraft.driveItems.folders[folderIdx];
+      if (!fld) return;
+      docUploadDraft.driveStack.push({
+        id: docUploadDraft.currentFolderId,
+        name: docUploadDraft.currentFolderName
+      });
+      const searchEl = document.getElementById('newDocDriveSearchInput');
+      if (searchEl) searchEl.value = '';
+      loadNewDocDriveFiles({ folderId: fld.id, query: '', ignoreProjectFolder: true });
+    }
+
+    function navigateNewDocDriveBack() {
+      const prev = docUploadDraft.driveStack.pop();
+      const searchEl = document.getElementById('newDocDriveSearchInput');
+      if (searchEl) searchEl.value = '';
+      loadNewDocDriveFiles({
+        folderId: prev ? prev.id : '',
+        query: '',
+        ignoreProjectFolder: true
+      });
+    }
+
+    function selectNewDocDriveFile(fileIdx) {
+      const file = docUploadDraft.driveItems.files[fileIdx];
+      if (!file) return;
+      setNewDocError('');
+      docUploadDraft.mode = 'drive';
+      docUploadDraft.fileName = file.name || 'Documento Drive';
+      docUploadDraft.fileMimeType = file.mimeType || '';
+      docUploadDraft.fileSize = file.size || 0;
+      docUploadDraft.fileBase64 = '';
+      docUploadDraft.localPreviewUrl = '';
+      docUploadDraft.driveUrl = file.url || '';
+      docUploadDraft.driveFileId = file.id || '';
+      applyDefaultDocTitle(docUploadDraft.fileName);
+      toggleNewDocDrivePanel(false);
+      updateNewDocSelectionUI();
+    }
+
+    function openCreateDocModal() {
+      setNewDocError('');
+      clearNewDocSelection(true);
+      docUploadDraft.driveStack = [];
+      docUploadDraft.currentFolderId = '';
+      docUploadDraft.currentFolderName = 'Mi Drive';
+
+      const form = document.querySelector('#createDocModal form');
+      if (form) form.reset();
+
+      let defaultProyecto = (state.filters.proyecto || '').trim();
+      let defaultCliente = (state.filters.cliente || '').trim();
+      if (defaultProyecto && !defaultCliente) {
+        const matchedProj = findProyectoByKey(defaultProyecto);
+        if (matchedProj?.cliente) defaultCliente = matchedProj.cliente;
+      }
+
+      const cliEl = document.getElementById('newDocCliente');
+      const proyEl = document.getElementById('newDocProyecto');
+      if (cliEl) cliEl.value = defaultCliente;
+      if (proyEl) proyEl.value = defaultProyecto;
+
+      populateNewDocClientProjectLists();
+      toggleNewDocDrivePanel(false);
+      updateNewDocSelectionUI();
+
+      document.getElementById('createDocModal')?.classList.remove('hidden');
+      refreshLucideIcons();
+    }
+
+    function closeCreateDocModal() {
+      document.getElementById('createDocModal')?.classList.add('hidden');
+    }
 
     async function submitCreateDoc(event) {
       event.preventDefault();
-      const rawUrl = document.getElementById('newDocUrl').value.trim();
-      if (rawUrl && !sanitizeHttpsUrl(rawUrl)) {
-        showToast('El enlace de Google Drive debe comenzar con https://', 'warning');
+      setNewDocError('');
+
+      if (!docUploadDraft.mode || !docUploadDraft.fileName) {
+        setNewDocError('Selecciona un archivo desde tu PC o desde Google Drive.');
         return;
       }
-      const url = rawUrl ? sanitizeHttpsUrl(rawUrl) : '';
+      if (docUploadDraft.mode === 'drive' && !sanitizeHttpsUrl(docUploadDraft.driveUrl)) {
+        setNewDocError('El archivo seleccionado de Google Drive no tiene un enlace válido.');
+        return;
+      }
+
+      const btn = document.getElementById('submitCreateDocBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = docUploadDraft.mode === 'pc' ? 'Subiendo a Drive...' : 'Vinculando...';
+      }
+
+      const titulo = document.getElementById('newDocTitulo').value.trim() || docUploadDraft.fileName;
+      const url = docUploadDraft.mode === 'drive' ? sanitizeHttpsUrl(docUploadDraft.driveUrl) : '';
       const payload = {
         cliente: document.getElementById('newDocCliente').value.trim(),
         proyecto: document.getElementById('newDocProyecto').value.trim(),
         categoria: document.getElementById('newDocCategoria').value,
         version: document.getElementById('newDocVersion').value.trim(),
         estadoDoc: document.getElementById('newDocEstado').value,
-        titulo: document.getElementById('newDocTitulo').value.trim(),
+        titulo,
         driveUrl: url,
         notas: document.getElementById('newDocNotas').value.trim(),
         fecha: new Date().toISOString().slice(0, 10)
       };
+
+      if (docUploadDraft.mode === 'pc' && state.scriptUrl) {
+        payload.fileName = docUploadDraft.fileName;
+        payload.fileMimeType = docUploadDraft.fileMimeType;
+        payload.fileBase64 = docUploadDraft.fileBase64;
+      }
+
       try {
         const res = await postToAppsScript('createEntregable', payload);
         if (res.simulated) {
           state.data.entregables.unshift({
             id: generateNextId(state.data.entregables, 'DOC'),
-            ...payload,
+            cliente: payload.cliente,
+            proyecto: payload.proyecto,
+            categoria: payload.categoria,
+            version: payload.version,
             estado: payload.estadoDoc,
+            titulo: payload.titulo,
+            driveUrl: url,
             previewUrl: toDrivePreviewUrl(url),
-            responsable: 'Christian Díaz (Founder & Principal)'
+            localPreviewUrl: docUploadDraft.localPreviewUrl || '',
+            notas: payload.notas,
+            fecha: payload.fecha,
+            responsable: getActiveProfileUser()?.nombre || 'Christian Díaz (Founder & Principal)'
           });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
+        } else if (docUploadDraft.mode === 'pc' && !String(res.message || '').includes('subido a Drive')) {
+          showToast('El registro se creó, pero tu Apps Script aún no está actualizado para subir archivos de PC a Drive. Copia el código nuevo en "Configurar URL Apps Script" y publica una Nueva versión.', 'warning');
         }
         closeCreateDocModal();
         event.target.reset();
+        clearNewDocSelection(true);
         renderCurrentView();
         showToast(res.message || 'Entregable vinculado.', 'success');
       } catch (err) {
-        showToast(`Error: ${err.message}`, 'warning');
+        setNewDocError(err.message || 'No se pudo vincular el entregable.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Vincular Entregable';
+        }
       }
     }
 
