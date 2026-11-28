@@ -46,6 +46,23 @@
       </div>
 
       <div class="p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
+        <div id="sidebarUserCard" class="hidden rounded-xl bg-slate-100/80 dark:bg-slate-900/80 p-2.5 space-y-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="sidebarUserInitials" class="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] flex items-center justify-center shrink-0">U</div>
+            <div class="sidebar-label min-w-0">
+              <div id="sidebarUserName" class="text-xs font-bold truncate"></div>
+              <div id="sidebarUserRole" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate"></div>
+            </div>
+          </div>
+          <div class="sidebar-label flex items-center gap-1.5">
+            <button type="button" onclick="openChangePasswordModal()" class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-[11px] font-semibold transition">🔑 Clave</button>
+            <button type="button" onclick="logoutSession()" class="flex-1 px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-[11px] font-semibold transition">Salir</button>
+          </div>
+        </div>
+        <button id="sidebarLoginBtn" type="button" onclick="openLoginModal()" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 text-xs font-semibold transition">
+          <span class="shrink-0">🔐</span>
+          <span class="sidebar-label truncate">Iniciar Sesión</span>
+        </button>
         <button type="button" onclick="openConfigModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-medium transition">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="syncStatusText" class="sidebar-label truncate">Demo (Sin URL)</span>
@@ -80,6 +97,9 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <button id="headerAuthBtn" type="button" onclick="onHeaderAuthClick()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              <span id="headerAuthBtnLabel">🔐 Acceder</span>
+            </button>
             <button type="button" onclick="openConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200/80 dark:hover:bg-slate-800 text-xs font-semibold transition">
               <span>&lt;/&gt; Apps Script</span>
             </button>
@@ -140,8 +160,8 @@
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">Conexión Bidireccional Google Workspace</span>
-          <h3 class="text-base font-bold">Configurar API Web App (doGet + doPost)</h3>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Conexión Bidireccional Google Workspace + Auth HMAC</span>
+          <h3 class="text-base font-bold">Configurar API Web App (POST Autenticado)</h3>
         </div>
         <button type="button" onclick="closeConfigModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
       </div>
@@ -151,8 +171,8 @@
           <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 font-mono text-xs" />
         </div>
         <div class="flex items-center justify-between">
-          <span class="font-semibold text-slate-400">API_WEBAPP.gs (Incluye Finanzas, Edición Cliente y Gmail)</span>
-          <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 font-semibold">Copiar Código</button>
+          <span class="font-semibold text-slate-500 dark:text-slate-400">API_WEBAPP.gs (Login HMAC, Hoja Usuarios, Finanzas y Gmail)</span>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">Copiar Código</button>
         </div>
         <textarea id="appsScriptCodeSnippet" rows="8" readonly class="w-full rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] p-3 border border-slate-800"></textarea>
         <div class="flex justify-end gap-2 pt-2">
@@ -877,12 +897,81 @@
     </div>
   </div>
 
+  <!-- Modal Iniciar Sesión (Token HMAC) -->
+  <div id="loginModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Acceso Seguro · Token HMAC</span>
+          <h3 class="text-base font-bold">Iniciar Sesión en Outside Co.</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="submitLogin(event)" class="p-5 space-y-3.5 text-xs">
+        <div id="loginErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
+        <div>
+          <label class="block font-semibold mb-1">Correo electrónico *</label>
+          <input id="loginEmail" type="email" required autocomplete="username" placeholder="nombre@outsidecompany.cl" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Contraseña *</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 select-none cursor-pointer">
+          <input id="loginRemember" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500" />
+          <span>Mantener sesión iniciada en este navegador (7 días)</span>
+        </label>
+        <div class="pt-2 space-y-2">
+          <button id="submitLoginBtn" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Ingresar al Portal</button>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            <button type="button" onclick="closeLoginModal();openConfigModal();" class="hover:text-indigo-500 font-medium">Configurar URL Apps Script</button>
+            <button type="button" onclick="closeLoginModal()" class="hover:text-slate-700 dark:hover:text-slate-200">Seguir en Demo</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cambiar Contraseña -->
+  <div id="changePasswordModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Seguridad de Cuenta</span>
+          <h3 class="text-base font-bold">Cambiar Contraseña</h3>
+        </div>
+        <button type="button" onclick="closeChangePasswordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="submitChangePassword(event)" class="p-5 space-y-3.5 text-xs">
+        <div id="chgPassErrorBox" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-700 dark:text-rose-400 font-medium"></div>
+        <div>
+          <label class="block font-semibold mb-1">Contraseña actual *</label>
+          <input id="chgPassCurrent" type="password" required autocomplete="current-password" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Nueva contraseña (mín. 8 caracteres) *</label>
+          <input id="chgPassNew" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Confirmar nueva contraseña *</label>
+          <input id="chgPassConfirm" type="password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+        </div>
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
+          <button id="submitChgPassBtn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Actualizar Contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEYS = {
       THEME: 'outside_crm_theme_v1',
       COLLAPSED: 'outside_crm_collapsed_v1',
       SCRIPT_URL: 'outside_crm_script_url_v1',
-      CACHED_DATA: 'outside_crm_cached_data_v1'
+      CACHED_DATA: 'outside_crm_cached_data_v1',
+      AUTH_TOKEN: 'outside_crm_auth_token_v1',
+      AUTH_USER: 'outside_crm_auth_user_v1'
     };
 
     const NAV_ITEMS = [
@@ -1065,16 +1154,45 @@
       return fallback;
     }
 
-    function loadInitialStateData() {
-      try {
-        const cached = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && Array.isArray(parsed.proyectos)) {
-            return { data: parsed, isLive: Boolean(localStorage.getItem(STORAGE_KEYS.SCRIPT_URL)) };
+    function loadSavedAuth() {
+      const tryRead = (store) => {
+        try {
+          if (!store) return null;
+          const token = store.getItem(STORAGE_KEYS.AUTH_TOKEN) || '';
+          const userRaw = store.getItem(STORAGE_KEYS.AUTH_USER);
+          if (!token) return null;
+          const user = userRaw ? JSON.parse(userRaw) : null;
+          if (user && user.exp && user.exp < Math.floor(Date.now() / 1000)) {
+            store.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+            store.removeItem(STORAGE_KEYS.AUTH_USER);
+            return null;
           }
+          return { token, user, persistent: store === localStorage };
+        } catch (e) {
+          return null;
         }
-      } catch (e) {}
+      };
+      return tryRead(typeof sessionStorage !== 'undefined' ? sessionStorage : null)
+        || tryRead(typeof localStorage !== 'undefined' ? localStorage : null)
+        || { token: '', user: null, persistent: true };
+    }
+
+    const savedAuth = loadSavedAuth();
+    const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+
+    function loadInitialStateData() {
+      const canUseCached = !savedScriptUrl || Boolean(savedAuth.token);
+      if (canUseCached) {
+        try {
+          const cached = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && Array.isArray(parsed.proyectos)) {
+              return { data: parsed, isLive: Boolean(savedScriptUrl && savedAuth.token) };
+            }
+          }
+        } catch (e) {}
+      }
       return { data: JSON.parse(JSON.stringify(OUTSIDE_INITIAL_DATA)), isLive: false };
     }
 
@@ -1083,7 +1201,10 @@
     const state = {
       currentView: 'dashboard',
       sidebarCollapsed: localStorage.getItem(STORAGE_KEYS.COLLAPSED) === 'true',
-      scriptUrl: localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '',
+      scriptUrl: savedScriptUrl,
+      authToken: savedAuth.token,
+      authUser: savedAuth.user,
+      authPersistent: savedAuth.persistent,
       isLiveData: initialLoaded.isLive,
       data: initialLoaded.data,
       proyectosViewMode: 'table',
@@ -1373,8 +1494,33 @@
     // =========================================================================
     // SINCRONIZACIÓN APPS SCRIPT (doGet + doPost)
     // =========================================================================
-    const FULL_APPS_SCRIPT_CODE = `// API_WEBAPP.gs — Control de Proyectos Outside Co.
-// También disponible como archivo independiente en apps-script/API_WEBAPP.gs
+    const FULL_APPS_SCRIPT_CODE = `/**
+ * API_WEBAPP.gs — Control de Proyectos Outside Co.
+ * Backend bidireccional (POST con autenticación por token firmado HMAC-SHA256)
+ * para Google Sheets, Gmail y Calendar.
+ *
+ * ============================================================================
+ * CONFIGURACIÓN INICIAL (1 sola vez, costo $0):
+ * 1. Abre tu Google Sheet -> Extensiones -> Apps Script.
+ * 2. Pega este archivo completo y guarda.
+ * 3. Recarga tu Google Sheet: aparecerá el menú "🔐 Outside Co. Auth".
+ *    Usa "➕ Crear / Actualizar Usuario" para crear tu primer usuario Admin
+ *    (también puedes ejecutar la función \`inicializarPrimerAdmin\` desde aquí).
+ * 4. Implementar -> Administrar implementaciones -> Editar (lápiz) -> Nueva versión.
+ *    - Ejecutar como: Yo
+ *    - Quién tiene acceso: Cualquier persona (la seguridad ahora la aplica el token HMAC)
+ * 5. En el portal web, pega tu URL (/exec) e inicia sesión con tu correo y clave.
+ * ============================================================================
+ */
+
+const AUTH_CONFIG = {
+  SECRET_PROP: 'OUTSIDE_AUTH_SECRET',
+  TTL_HOURS_PROP: 'OUTSIDE_TOKEN_TTL_HOURS',
+  DEFAULT_TTL_HOURS: 168, // 7 días
+  MAX_LOGIN_ATTEMPTS: 5,
+  LOCKOUT_SECONDS: 900 // 15 minutos
+};
+
 const SHEET_SCHEMAS = {
   proyectos: {
     name: 'Proyectos',
@@ -1429,15 +1575,126 @@ const SHEET_SCHEMAS = {
       'Tipo Evento', 'Título / Objetivo', 'Participantes Clave', 'Estado',
       'Link Reunión / Notas', 'Ubicación / Sala', 'Ruta Google Maps', 'Estado Sync Calendar'
     ]
+  },
+  usuarios: {
+    name: 'Usuarios',
+    aliases: ['Usuarios', 'Accesos'],
+    idHeaders: ['Email', 'email'],
+    headers: [
+      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso'
+    ]
   }
 };
 
-function doGet() {
-  try {
-    return jsonResponse_({ status: 'ok', ...buildFullPayload_() });
-  } catch (err) {
-    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+// =========================================================================
+// MENÚ EN GOOGLE SHEETS PARA GESTIÓN DE USUARIOS (SIN TOCAR CÓDIGO)
+// =========================================================================
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🔐 Outside Co. Auth')
+    .addItem('➕ Crear / Actualizar Usuario', 'uiCrearOActualizarUsuario')
+    .addItem('🔑 Resetear Clave de Usuario', 'uiResetearClaveUsuario')
+    .addSeparator()
+    .addItem('🛡️ Rotar Secreto (Cerrar todas las sesiones)', 'uiRotarSecretoSesiones')
+    .addToUi();
+}
+
+function uiCrearOActualizarUsuario() {
+  const ui = SpreadsheetApp.getUi();
+  const emailRes = ui.prompt('Crear / Actualizar Usuario', 'Correo electrónico del usuario:', ui.ButtonSet.OK_CANCEL);
+  if (emailRes.getSelectedButton() !== ui.Button.OK) return;
+  const email = emailRes.getResponseText().trim().toLowerCase();
+  if (!email || email.indexOf('@') === -1) {
+    ui.alert('Correo electrónico no válido.');
+    return;
   }
+
+  const nombreRes = ui.prompt('Nombre Completo', 'Nombre visible del usuario (ej: Christian Díaz):', ui.ButtonSet.OK_CANCEL);
+  if (nombreRes.getSelectedButton() !== ui.Button.OK) return;
+  const nombre = nombreRes.getResponseText().trim() || email;
+
+  const rolRes = ui.prompt('Rol del Usuario', 'Escribe "admin" o "consultor" (por defecto: consultor):', ui.ButtonSet.OK_CANCEL);
+  if (rolRes.getSelectedButton() !== ui.Button.OK) return;
+  const rol = (rolRes.getResponseText().trim().toLowerCase() === 'admin') ? 'admin' : 'consultor';
+
+  const passRes = ui.prompt('Contraseña Inicial', 'Ingresa la contraseña (mínimo 8 caracteres):', ui.ButtonSet.OK_CANCEL);
+  if (passRes.getSelectedButton() !== ui.Button.OK) return;
+  const clave = passRes.getResponseText();
+  if (!clave || clave.length < 8) {
+    ui.alert('La contraseña debe tener al menos 8 caracteres.');
+    return;
+  }
+
+  const msg = crearOActualizarUsuario_(email, nombre, rol, clave, true);
+  getAuthSecret_(); // Garantiza que el secreto HMAC esté inicializado
+  ui.alert('✅ ' + msg);
+}
+
+function uiResetearClaveUsuario() {
+  const ui = SpreadsheetApp.getUi();
+  const emailRes = ui.prompt('Resetear Clave', 'Correo del usuario a actualizar:', ui.ButtonSet.OK_CANCEL);
+  if (emailRes.getSelectedButton() !== ui.Button.OK) return;
+  const email = emailRes.getResponseText().trim().toLowerCase();
+  if (!email) return;
+
+  const passRes = ui.prompt('Nueva Contraseña', 'Ingresa la nueva contraseña (mínimo 8 caracteres):', ui.ButtonSet.OK_CANCEL);
+  if (passRes.getSelectedButton() !== ui.Button.OK) return;
+  const clave = passRes.getResponseText();
+  if (!clave || clave.length < 8) {
+    ui.alert('La contraseña debe tener al menos 8 caracteres.');
+    return;
+  }
+
+  try {
+    const existing = findUserByEmail_(email);
+    if (!existing) throw new Error('Usuario no encontrado: ' + email);
+    const msg = crearOActualizarUsuario_(email, existing.nombre, existing.rol, clave, existing.activo);
+    ui.alert('✅ ' + msg);
+  } catch (err) {
+    ui.alert('⚠️ ' + err.message);
+  }
+}
+
+function uiRotarSecretoSesiones() {
+  const ui = SpreadsheetApp.getUi();
+  const confirm = ui.alert(
+    'Rotar Secreto HMAC',
+    'Esto invalidará todos los tokens activos y obligará a todos los usuarios a iniciar sesión nuevamente. ¿Continuar?',
+    ui.ButtonSet.YES_NO
+  );
+  if (confirm !== ui.Button.YES) return;
+  rotarSecretoSesiones();
+  ui.alert('🛡️ Secreto HMAC rotado. Todas las sesiones anteriores fueron cerradas.');
+}
+
+/**
+ * Alternativa rápida desde el editor de Apps Script:
+ * Edita los datos abajo, guarda y presiona ▶ Ejecutar una vez.
+ */
+function inicializarPrimerAdmin() {
+  const email = 'admin@outsidecompany.cl';
+  const nombre = 'Christian Díaz';
+  const claveTemporal = 'CambiarClave2026!';
+  getAuthSecret_();
+  const res = crearOActualizarUsuario_(email, nombre, 'admin', claveTemporal, true);
+  Logger.log(res);
+}
+
+function rotarSecretoSesiones() {
+  const newSecret = Utilities.getUuid() + '-' + Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty(AUTH_CONFIG.SECRET_PROP, newSecret);
+  return true;
+}
+
+// =========================================================================
+// ENDPOINTS HTTP (doGet bloqueado + doPost autenticado)
+// =========================================================================
+function doGet() {
+  return jsonResponse_({
+    status: 'error',
+    code: 'AUTH_REQUIRED',
+    message: 'Este Web App requiere autenticación vía POST con token de sesión.'
+  });
 }
 
 function doPost(e) {
@@ -1446,29 +1703,352 @@ function doPost(e) {
     const body = JSON.parse(raw);
     const action = String(body.action || '').trim();
     const data = body.data || {};
-    let message = 'Operación completada en Google Sheets.';
 
-    switch (action) {
-      case 'createProyecto': message = handleCreateProyecto_(data); break;
-      case 'updateProyecto': message = handleUpdateProyecto_(data); break;
-      case 'updateFinanzasProyecto': message = handleUpdateFinanzasProyecto_(data); break;
-      case 'createCliente': message = handleCreateCliente_(data); break;
-      case 'updateCliente': message = handleUpdateCliente_(data); break;
-      case 'createComunicacion': message = handleCreateComunicacion_(data); break;
-      case 'createEntregable': message = handleCreateEntregable_(data); break;
-      case 'updateEntregable': message = handleUpdateEntregable_(data); break;
-      case 'createHito': message = handleCreateHito_(data); break;
-      case 'sendEmailProyecto': message = handleSendEmailProyecto_(data); break;
-      default: throw new Error('Acción no soportada: ' + action);
+    // Acción pública: Login
+    if (action === 'login') {
+      return jsonResponse_(handleLogin_(data));
     }
 
-    return jsonResponse_({ status: 'ok', message: message, ...buildFullPayload_() });
+    // Todas las demás acciones requieren token HMAC válido y usuario activo
+    const authUser = verifyToken_(body.token);
+
+    if (action === 'getData') {
+      return jsonResponse_({
+        status: 'ok',
+        user: authUser,
+        ...buildFullPayload_()
+      });
+    }
+
+    if (action === 'changePassword') {
+      const result = handleChangePassword_(authUser, data);
+      return jsonResponse_(result);
+    }
+
+    let message = 'Operación completada en Google Sheets.';
+    switch (action) {
+      case 'createProyecto':
+        message = handleCreateProyecto_(data, authUser);
+        break;
+      case 'updateProyecto':
+        message = handleUpdateProyecto_(data);
+        break;
+      case 'updateFinanzasProyecto':
+        message = handleUpdateFinanzasProyecto_(data);
+        break;
+      case 'createCliente':
+        message = handleCreateCliente_(data, authUser);
+        break;
+      case 'updateCliente':
+        message = handleUpdateCliente_(data);
+        break;
+      case 'createComunicacion':
+        message = handleCreateComunicacion_(data, authUser);
+        break;
+      case 'createEntregable':
+        message = handleCreateEntregable_(data, authUser);
+        break;
+      case 'updateEntregable':
+        message = handleUpdateEntregable_(data);
+        break;
+      case 'createHito':
+        message = handleCreateHito_(data);
+        break;
+      case 'sendEmailProyecto':
+        message = handleSendEmailProyecto_(data, authUser);
+        break;
+      default:
+        throw new Error('Acción no soportada: ' + action);
+    }
+
+    return jsonResponse_({
+      status: 'ok',
+      message: message,
+      user: authUser,
+      ...buildFullPayload_()
+    });
   } catch (err) {
-    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+    return jsonResponse_({
+      status: 'error',
+      code: err.code || 'SERVER_ERROR',
+      message: err.message || String(err)
+    });
   }
 }
 
-function handleCreateProyecto_(d) {
+// =========================================================================
+// AUTENTICACIÓN, HASHING SHA-256 Y TOKENS FIRMADOS HMAC-SHA256
+// =========================================================================
+function authError_(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+function getAuthSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty(AUTH_CONFIG.SECRET_PROP);
+  if (!secret) {
+    secret = Utilities.getUuid() + '-' + Utilities.getUuid();
+    props.setProperty(AUTH_CONFIG.SECRET_PROP, secret);
+  }
+  return secret;
+}
+
+function getTokenTtlSeconds_() {
+  const raw = PropertiesService.getScriptProperties().getProperty(AUTH_CONFIG.TTL_HOURS_PROP);
+  const hours = Number(raw);
+  const validHours = (!isNaN(hours) && hours > 0) ? hours : AUTH_CONFIG.DEFAULT_TTL_HOURS;
+  return Math.round(validHours * 3600);
+}
+
+function sha256Hex_(text) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
+  return digest.map(function (b) {
+    const v = b < 0 ? b + 256 : b;
+    return (v < 16 ? '0' : '') + v.toString(16);
+  }).join('');
+}
+
+function hashPassword_(salt, password) {
+  return sha256Hex_(String(salt) + ':' + String(password));
+}
+
+function base64UrlEncode_(strOrBytes) {
+  const raw = (typeof strOrBytes === 'string')
+    ? Utilities.base64EncodeWebSafe(strOrBytes, Utilities.Charset.UTF_8)
+    : Utilities.base64EncodeWebSafe(strOrBytes);
+  return raw.replace(/=+$/, '');
+}
+
+function base64UrlDecodeString_(b64url) {
+  let padded = String(b64url || '');
+  while (padded.length % 4 !== 0) padded += '=';
+  const bytes = Utilities.base64DecodeWebSafe(padded);
+  return Utilities.newBlob(bytes).getDataAsString('UTF-8');
+}
+
+function constantTimeEquals_(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function signSessionToken_(user) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expSec = nowSec + getTokenTtlSeconds_();
+  const payload = {
+    email: user.email,
+    nombre: user.nombre,
+    rol: user.rol,
+    iat: nowSec,
+    exp: expSec
+  };
+  const payloadB64 = base64UrlEncode_(JSON.stringify(payload));
+  const sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getAuthSecret_(), Utilities.Charset.UTF_8);
+  const sigB64 = base64UrlEncode_(sigBytes);
+  return { token: payloadB64 + '.' + sigB64, exp: expSec };
+}
+
+function verifyToken_(token) {
+  if (!token || typeof token !== 'string' || token.indexOf('.') === -1) {
+    throw authError_('AUTH_REQUIRED', 'Debes iniciar sesión para acceder a los datos.');
+  }
+  const parts = token.split('.');
+  if (parts.length !== 2) {
+    throw authError_('AUTH_INVALID', 'Token de sesión inválido.');
+  }
+  const payloadB64 = parts[0];
+  const sigB64 = parts[1];
+  const expectedSigBytes = Utilities.computeHmacSha256Signature(payloadB64, getAuthSecret_(), Utilities.Charset.UTF_8);
+  const expectedSigB64 = base64UrlEncode_(expectedSigBytes);
+
+  if (!constantTimeEquals_(sigB64, expectedSigB64)) {
+    throw authError_('AUTH_INVALID', 'Firma de sesión inválida o secreto rotado.');
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(base64UrlDecodeString_(payloadB64));
+  } catch (e) {
+    throw authError_('AUTH_INVALID', 'Token de sesión corrupto.');
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < nowSec) {
+    throw authError_('AUTH_INVALID', 'Tu sesión ha expirado. Vuelve a iniciar sesión.');
+  }
+
+  // Verificación en vivo de estado Activo en hoja Usuarios (revocación inmediata)
+  const liveUser = findUserByEmail_(payload.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Tu cuenta fue desactivada o no existe.');
+  }
+
+  return {
+    email: liveUser.email,
+    nombre: liveUser.nombre,
+    rol: liveUser.rol,
+    exp: payload.exp
+  };
+}
+
+function isTruthyFlag_(val) {
+  if (val === true || val === 1) return true;
+  const s = String(val || '').trim().toLowerCase();
+  return s === 'true' || s === 'si' || s === 'sí' || s === '1' || s === 'activo' || s === 'activa';
+}
+
+function findUserByEmail_(email) {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return null;
+  const sheet = getOrCreateSheet_('usuarios');
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return null;
+  const headers = values[0].map(function (h) { return String(h || '').trim(); });
+  const idxEmail = headers.indexOf('Email');
+  const idxNombre = headers.indexOf('Nombre');
+  const idxRol = headers.indexOf('Rol');
+  const idxSalt = headers.indexOf('Salt');
+  const idxHash = headers.indexOf('Hash Clave');
+  const idxActivo = headers.indexOf('Activo');
+  if (idxEmail < 0) return null;
+
+  for (let r = 1; r < values.length; r++) {
+    const rowEmail = String(values[r][idxEmail] || '').trim().toLowerCase();
+    if (rowEmail === target) {
+      return {
+        rowNumber: r + 1,
+        email: rowEmail,
+        nombre: idxNombre >= 0 ? String(values[r][idxNombre] || rowEmail).trim() : rowEmail,
+        rol: idxRol >= 0 ? String(values[r][idxRol] || 'consultor').trim() : 'consultor',
+        salt: idxSalt >= 0 ? String(values[r][idxSalt] || '').trim() : '',
+        hash: idxHash >= 0 ? String(values[r][idxHash] || '').trim() : '',
+        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false
+      };
+    }
+  }
+  return null;
+}
+
+function crearOActualizarUsuario_(email, nombre, rol, clavePlana, activo) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) throw new Error('Email requerido.');
+  const sheet = getOrCreateSheet_('usuarios');
+  const salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  const hash = hashPassword_(salt, clavePlana);
+  const existing = findUserByEmail_(cleanEmail);
+
+  if (existing) {
+    updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, cleanEmail, {
+      'Nombre': nombre,
+      'Rol': rol,
+      'Salt': salt,
+      'Hash Clave': hash,
+      'Activo': Boolean(activo)
+    });
+    return 'Usuario ' + cleanEmail + ' actualizado correctamente.';
+  }
+
+  appendRecord_(sheet, {
+    'Email': cleanEmail,
+    'Nombre': nombre,
+    'Rol': rol,
+    'Salt': salt,
+    'Hash Clave': hash,
+    'Activo': Boolean(activo),
+    'Último Acceso': ''
+  });
+  return 'Usuario ' + cleanEmail + ' creado correctamente.';
+}
+
+function handleLogin_(data) {
+  const email = String(data.email || '').trim().toLowerCase();
+  const password = String(data.password || '');
+  if (!email || !password) {
+    throw authError_('AUTH_FAILED', 'Ingresa tu correo y contraseña.');
+  }
+
+  // Protección anti fuerza bruta (máx. 5 intentos cada 15 minutos por correo)
+  const cache = CacheService.getScriptCache();
+  const attemptKey = 'login_fail_' + sha256Hex_(email).slice(0, 24);
+  const failCount = Number(cache.get(attemptKey) || 0);
+  if (failCount >= AUTH_CONFIG.MAX_LOGIN_ATTEMPTS) {
+    throw authError_('RATE_LIMITED', 'Demasiados intentos fallidos. Espera 15 minutos e intenta nuevamente.');
+  }
+
+  const user = findUserByEmail_(email);
+  const computedHash = user ? hashPassword_(user.salt, password) : '';
+  const valid = Boolean(user && user.activo && user.hash && constantTimeEquals_(computedHash, user.hash));
+
+  if (!valid) {
+    cache.put(attemptKey, String(failCount + 1), AUTH_CONFIG.LOCKOUT_SECONDS);
+    throw authError_('AUTH_FAILED', 'Credenciales inválidas o cuenta inactiva.');
+  }
+
+  cache.remove(attemptKey);
+
+  // Registrar último acceso
+  try {
+    const sheet = getOrCreateSheet_('usuarios');
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, user.email, { 'Último Acceso': nowStr });
+  } catch (e) {}
+
+  const signed = signSessionToken_(user);
+  return {
+    status: 'ok',
+    message: 'Bienvenido, ' + user.nombre + '.',
+    token: signed.token,
+    user: {
+      email: user.email,
+      nombre: user.nombre,
+      rol: user.rol,
+      exp: signed.exp
+    },
+    ...buildFullPayload_()
+  };
+}
+
+function handleChangePassword_(authUser, data) {
+  const currentPassword = String(data.currentPassword || '');
+  const newPassword = String(data.newPassword || '');
+  if (!currentPassword || newPassword.length < 8) {
+    throw new Error('La nueva contraseña debe tener al menos 8 caracteres.');
+  }
+  const liveUser = findUserByEmail_(authUser.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Cuenta no disponible.');
+  }
+  const computedHash = hashPassword_(liveUser.salt, currentPassword);
+  if (!constantTimeEquals_(computedHash, liveUser.hash)) {
+    throw new Error('La contraseña actual es incorrecta.');
+  }
+
+  crearOActualizarUsuario_(liveUser.email, liveUser.nombre, liveUser.rol, newPassword, true);
+  const signed = signSessionToken_(liveUser);
+  return {
+    status: 'ok',
+    message: 'Contraseña actualizada correctamente.',
+    token: signed.token,
+    user: {
+      email: liveUser.email,
+      nombre: liveUser.nombre,
+      rol: liveUser.rol,
+      exp: signed.exp
+    }
+  };
+}
+
+// =========================================================================
+// HANDLERS DE NEGOCIO
+// =========================================================================
+function handleCreateProyecto_(d, authUser) {
   const sheet = getOrCreateSheet_('proyectos');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.proyectos.idHeaders, 'PRJ');
   appendRecord_(sheet, {
@@ -1489,9 +2069,9 @@ function handleCreateProyecto_(d) {
     'Hito Facturación / Glosa': '',
     'Fecha Inicio': todayIso_(),
     'Fecha Entrega Comprometida': d.fechaEntrega || '',
-    'Responsable': d.responsable || '',
+    'Responsable': d.responsable || (authUser ? authUser.nombre : ''),
     'Próximo Paso': d.proximoPaso || '',
-    'Último Resumen Correo (IA)': 'Creado desde Portal SaaS Outside Co.',
+    'Último Resumen Correo (IA)': 'Creado por ' + (authUser ? authUser.nombre : 'Portal SaaS Outside Co.'),
     'Carpeta Drive Proyecto': d.driveUrl || ''
   });
   return 'Proyecto ' + nextId + ' guardado en Google Sheets.';
@@ -1521,7 +2101,7 @@ function handleUpdateFinanzasProyecto_(d) {
   return 'Finanzas del proyecto ' + d.id + ' actualizadas en Google Sheets.';
 }
 
-function handleCreateCliente_(d) {
+function handleCreateCliente_(d, authUser) {
   const sheet = getOrCreateSheet_('clientes');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.clientes.idHeaders, 'CLI');
   appendRecord_(sheet, {
@@ -1538,7 +2118,7 @@ function handleCreateCliente_(d) {
     'Etiqueta Gmail': d.empresa ? 'Outside/' + String(d.empresa).replace(/\\s+/g, '-') : '',
     'Sincronización Contactos': 'Pendiente',
     'Sponsor Ejecutivo': d.sponsor || '',
-    'Responsable Outside': d.responsable || '',
+    'Responsable Outside': d.responsable || (authUser ? authUser.nombre : ''),
     'Estado Cuenta': d.estadoCuenta || 'Activa',
     'Notas': d.notas || ''
   });
@@ -1560,12 +2140,14 @@ function handleUpdateCliente_(d) {
     'Estado Cuenta': d.estadoCuenta,
     'Notas': d.notas
   };
-  if (d.responsable !== undefined) updates['Responsable Outside'] = d.responsable;
+  if (d.responsable !== undefined) {
+    updates['Responsable Outside'] = d.responsable;
+  }
   updateRecordById_(sheet, SHEET_SCHEMAS.clientes.idHeaders, d.id, updates);
   return 'Ficha cliente ' + d.id + ' actualizada en Google Sheets.';
 }
 
-function handleCreateComunicacion_(d) {
+function handleCreateComunicacion_(d, authUser) {
   const sheet = getOrCreateSheet_('comunicaciones');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.comunicaciones.idHeaders, 'COM');
   appendRecord_(sheet, {
@@ -1578,13 +2160,13 @@ function handleCreateComunicacion_(d) {
     'Resumen Ejecutivo': d.resumen || '',
     'Acuerdos / Compromisos': d.acuerdos || '',
     'Próxima Acción': d.proximaAccion || '',
-    'Responsable Seguimiento': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Responsable Seguimiento': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Fecha Límite': d.fechaLimite || ''
   });
   return 'Comunicación ' + nextId + ' registrada en bitácora.';
 }
 
-function handleCreateEntregable_(d) {
+function handleCreateEntregable_(d, authUser) {
   const sheet = getOrCreateSheet_('entregables');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.entregables.idHeaders, 'DOC');
   appendRecord_(sheet, {
@@ -1597,7 +2179,7 @@ function handleCreateEntregable_(d) {
     'Estado': d.estadoDoc || d.estado || 'Borrador',
     'Fecha': d.fecha || todayIso_(),
     'Enlace / Ubicación Drive': d.driveUrl || '',
-    'Responsable': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Responsable': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Notas de Respaldo': d.notas || ''
   });
   return 'Entregable ' + nextId + ' vinculado en Google Sheets.';
@@ -1641,11 +2223,13 @@ function handleCreateHito_(d) {
   return 'Hito ' + nextId + ' agendado en Google Sheets.';
 }
 
-function handleSendEmailProyecto_(d) {
+function handleSendEmailProyecto_(d, authUser) {
   if (!d.para) throw new Error('Debe indicar un correo destinatario.');
   const options = {};
   if (d.cc) options.cc = d.cc;
+  if (authUser && authUser.email) options.replyTo = authUser.email;
   GmailApp.sendEmail(d.para, d.asunto || 'Seguimiento Outside Co.', d.cuerpo || '', options);
+
   handleCreateComunicacion_({
     fecha: todayIso_(),
     cliente: d.cliente || '',
@@ -1655,10 +2239,13 @@ function handleSendEmailProyecto_(d) {
     resumen: '[Enviado] ' + (d.asunto || '') + ' — ' + (d.cuerpo || ''),
     acuerdos: '',
     proximaAccion: d.proximaAccion || ''
-  });
+  }, authUser);
   return 'Correo enviado por Gmail y registrado en bitácora.';
 }
 
+// =========================================================================
+// UTILIDADES DE LECTURA / ESCRITURA EN GOOGLE SHEETS
+// =========================================================================
 function buildFullPayload_() {
   return {
     proyectos: readSheetObjects_('proyectos'),
@@ -1675,7 +2262,9 @@ function getOrCreateSheet_(key) {
   for (let i = 0; i < schema.aliases.length; i++) {
     const existing = ss.getSheetByName(schema.aliases[i]);
     if (existing) {
-      if (existing.getLastRow() === 0) existing.appendRow(schema.headers);
+      if (existing.getLastRow() === 0) {
+        existing.appendRow(schema.headers);
+      }
       return existing;
     }
   }
@@ -1692,7 +2281,8 @@ function readSheetObjects_(key) {
   const rows = [];
   for (let r = 1; r < values.length; r++) {
     const row = values[r];
-    if (!row.some(function (cell) { return cell !== '' && cell !== null && cell !== undefined; })) continue;
+    const hasContent = row.some(function (cell) { return cell !== '' && cell !== null && cell !== undefined; });
+    if (!hasContent) continue;
     const obj = {};
     for (let c = 0; c < headers.length; c++) {
       if (!headers[c]) continue;
@@ -1718,9 +2308,10 @@ function appendRecord_(sheet, recordObj) {
     sheet.getRange(1, headers.length + 1, 1, missing.length).setValues([missing]);
     headers = headers.concat(missing);
   }
-  sheet.appendRow(headers.map(function (h) {
+  const row = headers.map(function (h) {
     return Object.prototype.hasOwnProperty.call(recordObj, h) ? recordObj[h] : '';
-  }));
+  });
+  sheet.appendRow(row);
 }
 
 function updateRecordById_(sheet, idHeaderCandidates, idValue, updatesObj) {
@@ -1733,11 +2324,17 @@ function updateRecordById_(sheet, idHeaderCandidates, idValue, updatesObj) {
     if (idCol >= 0) break;
   }
   if (idCol < 0) throw new Error('No se encontró la columna de ID en ' + sheet.getName());
+
   let targetRowIdx = -1;
+  const normalizedTarget = String(idValue || '').trim().toLowerCase();
   for (let r = 1; r < values.length; r++) {
-    if (String(values[r][idCol]).trim() === String(idValue).trim()) { targetRowIdx = r + 1; break; }
+    if (String(values[r][idCol] || '').trim().toLowerCase() === normalizedTarget) {
+      targetRowIdx = r + 1;
+      break;
+    }
   }
   if (targetRowIdx < 0) throw new Error('No se encontró el registro ' + idValue + ' en ' + sheet.getName());
+
   const missing = Object.keys(updatesObj).filter(function (k) {
     return updatesObj[k] !== undefined && headers.indexOf(k) === -1;
   });
@@ -1745,10 +2342,13 @@ function updateRecordById_(sheet, idHeaderCandidates, idValue, updatesObj) {
     sheet.getRange(1, headers.length + 1, 1, missing.length).setValues([missing]);
     headers = headers.concat(missing);
   }
+
   Object.keys(updatesObj).forEach(function (k) {
     if (updatesObj[k] === undefined) return;
     const colIdx = headers.indexOf(k);
-    if (colIdx >= 0) sheet.getRange(targetRowIdx, colIdx + 1).setValue(updatesObj[k]);
+    if (colIdx >= 0) {
+      sheet.getRange(targetRowIdx, colIdx + 1).setValue(updatesObj[k]);
+    }
   });
 }
 
@@ -1762,6 +2362,7 @@ function nextPrefixedId_(sheet, idHeaderCandidates, prefix) {
     if (idCol >= 0) break;
   }
   if (idCol < 0) return prefix + '-' + String(values.length).padStart(3, '0');
+
   let maxNum = 0;
   const re = new RegExp('^' + prefix + '-(\\\\d+)$', 'i');
   for (let r = 1; r < values.length; r++) {
@@ -1779,8 +2380,11 @@ function todayIso_() {
 }
 
 function jsonResponse_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}`;
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+`;
 
     function openConfigModal() {
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
@@ -1815,13 +2419,28 @@ function jsonResponse_(obj) {
         return;
       }
       const url = rawUrl ? sanitizeHttpsUrl(rawUrl) : '';
+      const urlChanged = url !== state.scriptUrl;
       state.scriptUrl = url;
       localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
       closeConfigModal();
-      if (url) syncFromAppsScript(false);
-      else {
-        state.isLiveData = false;
-        updateSyncBadge();
+
+      if (!url) {
+        clearAuthSession(true);
+        showToast('URL eliminada. Volviendo a Modo Demo.', 'info');
+        return;
+      }
+
+      if (urlChanged) {
+        clearAuthSession(false);
+      }
+
+      updateSyncBadge();
+      updateAuthUI();
+
+      if (state.authToken) {
+        syncFromAppsScript(false);
+      } else {
+        openLoginModal('Inicia sesión con tu cuenta de la hoja Usuarios para conectar con Google Sheets.');
       }
     }
 
@@ -1829,15 +2448,266 @@ function jsonResponse_(obj) {
       const dot = document.getElementById('syncStatusDot');
       const txt = document.getElementById('syncStatusText');
       const mob = document.getElementById('mobileSyncBadge');
-      if (state.scriptUrl && state.isLiveData) {
+      if (state.scriptUrl && state.authToken && state.isLiveData) {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
         if (txt) txt.textContent = 'Apps Script Live';
         if (mob) { mob.textContent = 'Live'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'; }
+      } else if (state.scriptUrl && !state.authToken) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        if (txt) txt.textContent = 'Sesión requerida';
+        if (mob) { mob.textContent = 'Login'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-500'; }
       } else {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
         if (txt) txt.textContent = state.scriptUrl ? 'Conectando...' : 'Demo (Sin URL)';
         if (mob) { mob.textContent = 'Demo'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-500'; }
       }
+    }
+
+    function saveAuthSession(token, user, persistent = true) {
+      state.authToken = token || '';
+      state.authUser = user || null;
+      state.authPersistent = Boolean(persistent);
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEYS.AUTH_USER);
+        localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
+        const targetStore = persistent ? localStorage : sessionStorage;
+        if (token) targetStore.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+        if (user) targetStore.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+      } catch (e) {}
+      updateAuthUI();
+      updateSyncBadge();
+    }
+
+    function clearAuthSession(resetToDemoData = true) {
+      state.authToken = '';
+      state.authUser = null;
+      state.isLiveData = false;
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEYS.AUTH_USER);
+        localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
+        if (resetToDemoData) {
+          localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
+        }
+      } catch (e) {}
+      if (resetToDemoData) {
+        state.data = JSON.parse(JSON.stringify(OUTSIDE_INITIAL_DATA));
+        populateClientFilter();
+        populateResponsableFilter();
+        renderCurrentView();
+      }
+      updateAuthUI();
+      updateSyncBadge();
+    }
+
+    function logoutSession() {
+      clearAuthSession(true);
+      showToast('Sesión cerrada y caché local limpiada.', 'info');
+      if (state.scriptUrl) {
+        openLoginModal();
+      }
+    }
+
+    function getUserInitials(nameOrEmail) {
+      const parts = String(nameOrEmail || 'U').trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(parts[0] || 'U').slice(0, 2).toUpperCase();
+    }
+
+    function updateAuthUI() {
+      const card = document.getElementById('sidebarUserCard');
+      const loginBtn = document.getElementById('sidebarLoginBtn');
+      const headerBtn = document.getElementById('headerAuthBtn');
+      const headerLabel = document.getElementById('headerAuthBtnLabel');
+
+      if (state.authToken && state.authUser) {
+        const displayName = state.authUser.nombre || state.authUser.email || 'Usuario';
+        const role = state.authUser.rol || 'consultor';
+        if (card) card.classList.remove('hidden');
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (document.getElementById('sidebarUserInitials')) document.getElementById('sidebarUserInitials').textContent = getUserInitials(displayName);
+        if (document.getElementById('sidebarUserName')) document.getElementById('sidebarUserName').textContent = displayName;
+        if (document.getElementById('sidebarUserRole')) document.getElementById('sidebarUserRole').textContent = role;
+        if (headerBtn) headerBtn.classList.remove('hidden');
+        if (headerLabel) headerLabel.textContent = `👤 ${displayName.split(' ')[0]}`;
+      } else if (state.scriptUrl) {
+        if (card) card.classList.add('hidden');
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (headerBtn) headerBtn.classList.remove('hidden');
+        if (headerLabel) headerLabel.textContent = '🔐 Acceder';
+      } else {
+        if (card) card.classList.add('hidden');
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (headerBtn) headerBtn.classList.add('hidden');
+      }
+    }
+
+    function onHeaderAuthClick() {
+      if (state.authToken && state.authUser) {
+        openChangePasswordModal();
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal(infoMessage = '') {
+      const errBox = document.getElementById('loginErrorBox');
+      if (errBox) {
+        if (infoMessage) {
+          errBox.textContent = infoMessage;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.textContent = '';
+          errBox.classList.add('hidden');
+        }
+      }
+      const passEl = document.getElementById('loginPassword');
+      if (passEl) passEl.value = '';
+      document.getElementById('loginModal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('loginEmail')?.focus(), 40);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal')?.classList.add('hidden');
+    }
+
+    async function submitLogin(event) {
+      event.preventDefault();
+      const errBox = document.getElementById('loginErrorBox');
+      const btn = document.getElementById('submitLoginBtn');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (!state.scriptUrl) {
+        if (errBox) {
+          errBox.textContent = 'Primero configura la URL /exec de Google Apps Script.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const email = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('loginPassword')?.value || '';
+      const remember = Boolean(document.getElementById('loginRemember')?.checked);
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando credenciales...';
+
+      try {
+        const resp = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', data: { email, password } })
+        });
+        const json = await parseAppsScriptJsonResponse(resp);
+        if (json.status === 'error') {
+          throw new Error(json.message || 'Credenciales inválidas.');
+        }
+        if (!json.token) {
+          throw new Error('El Web App no devolvió token. Verifica que actualizaste API_WEBAPP.gs y publicaste una Nueva versión.');
+        }
+        saveAuthSession(json.token, json.user || { email, nombre: email, rol: 'consultor' }, remember);
+        if (Array.isArray(json.proyectos)) {
+          state.data = normalizeLivePayload(json);
+          state.isLiveData = true;
+          localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
+          populateClientFilter();
+          populateResponsableFilter();
+        }
+        updateSyncBadge();
+        closeLoginModal();
+        event.target.reset();
+        renderCurrentView();
+        showToast(json.message || 'Sesión iniciada correctamente.', 'success');
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message || 'No se pudo iniciar sesión.';
+          errBox.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar al Portal';
+      }
+    }
+
+    function openChangePasswordModal() {
+      if (!state.authToken) {
+        openLoginModal('Inicia sesión primero para cambiar tu contraseña.');
+        return;
+      }
+      const errBox = document.getElementById('chgPassErrorBox');
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+      document.getElementById('changePasswordModal')?.classList.remove('hidden');
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('changePasswordModal')?.classList.add('hidden');
+    }
+
+    async function submitChangePassword(event) {
+      event.preventDefault();
+      const errBox = document.getElementById('chgPassErrorBox');
+      const btn = document.getElementById('submitChgPassBtn');
+      if (errBox) errBox.classList.add('hidden');
+
+      const currentPassword = document.getElementById('chgPassCurrent')?.value || '';
+      const newPassword = document.getElementById('chgPassNew')?.value || '';
+      const confirmPassword = document.getElementById('chgPassConfirm')?.value || '';
+
+      if (newPassword.length < 8) {
+        if (errBox) { errBox.textContent = 'La nueva contraseña debe tener al menos 8 caracteres.'; errBox.classList.remove('hidden'); }
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        if (errBox) { errBox.textContent = 'Las contraseñas nuevas no coinciden.'; errBox.classList.remove('hidden'); }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Actualizando...';
+      try {
+        const resp = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'changePassword',
+            token: state.authToken,
+            data: { currentPassword, newPassword }
+          })
+        });
+        const json = await parseAppsScriptJsonResponse(resp);
+        if (json.status === 'error') {
+          if (isAuthErrorCode(json.code)) {
+            handleAuthRejection(json.message);
+            return;
+          }
+          throw new Error(json.message || 'No se pudo cambiar la contraseña.');
+        }
+        if (json.token) {
+          saveAuthSession(json.token, json.user || state.authUser, state.authPersistent);
+        }
+        closeChangePasswordModal();
+        event.target.reset();
+        showToast(json.message || 'Contraseña actualizada.', 'success');
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message; errBox.classList.remove('hidden'); }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Actualizar Contraseña';
+      }
+    }
+
+    function isAuthErrorCode(code) {
+      return code === 'AUTH_REQUIRED' || code === 'AUTH_INVALID';
+    }
+
+    function handleAuthRejection(message) {
+      clearAuthSession(true);
+      const msg = message || 'Tu sesión expiró o fue revocada. Inicia sesión nuevamente.';
+      showToast(msg, 'warning');
+      openLoginModal(msg);
     }
 
     function toDrivePreviewUrl(url) {
@@ -1976,13 +2846,31 @@ function jsonResponse_(obj) {
         if (!silent) openConfigModal();
         return;
       }
+      if (!state.authToken) {
+        updateSyncBadge();
+        updateAuthUI();
+        if (!silent) openLoginModal('Inicia sesión para sincronizar tus datos de Google Sheets.');
+        return;
+      }
       const icon = document.getElementById('syncIcon');
       if (icon) icon.classList.add('animate-spin');
       try {
-        const sep = state.scriptUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${state.scriptUrl}${sep}t=${Date.now()}`);
+        const resp = await fetch(state.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getData', token: state.authToken })
+        });
         const json = await parseAppsScriptJsonResponse(resp);
-        if (json.status === 'error') throw new Error(json.message || 'Error en doGet');
+        if (json.status === 'error') {
+          if (isAuthErrorCode(json.code)) {
+            handleAuthRejection(json.message);
+            return;
+          }
+          throw new Error(json.message || 'Error al sincronizar datos');
+        }
+        if (json.user) {
+          saveAuthSession(state.authToken, json.user, state.authPersistent);
+        }
         state.data = normalizeLivePayload(json);
         state.isLiveData = true;
         localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
@@ -2002,13 +2890,25 @@ function jsonResponse_(obj) {
       if (!state.scriptUrl) {
         return { simulated: true, message: 'Guardado localmente (Modo Demo sin URL Apps Script).' };
       }
+      if (!state.authToken) {
+        openLoginModal('Inicia sesión para guardar cambios en Google Sheets.');
+        throw new Error('Sesión requerida para guardar cambios.');
+      }
       const resp = await fetch(state.scriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, data })
+        body: JSON.stringify({ action, token: state.authToken, data })
       });
       const json = await parseAppsScriptJsonResponse(resp);
-      if (json.status === 'error') throw new Error(json.message || 'Error en doPost');
+      if (json.status === 'error') {
+        if (isAuthErrorCode(json.code)) {
+          handleAuthRejection(json.message);
+        }
+        throw new Error(json.message || 'Error en doPost');
+      }
+      if (json.user) {
+        saveAuthSession(state.authToken, json.user, state.authPersistent);
+      }
       if (Array.isArray(json.proyectos)) {
         state.data = normalizeLivePayload(json);
         state.isLiveData = true;
@@ -3930,6 +4830,8 @@ function jsonResponse_(obj) {
     // DELEGACIÓN DE EVENTOS, MODALES (ESC / BACKDROP) Y ENRUTADOR
     // =========================================================================
     const MODAL_CLOSE_ORDER = [
+      ['changePasswordModal', closeChangePasswordModal],
+      ['loginModal', closeLoginModal],
       ['driveViewerModal', closeDriveViewer],
       ['sendEmailModal', closeSendEmailModal],
       ['sendWhatsAppModal', closeSendWhatsAppModal],
@@ -4114,6 +5016,7 @@ function jsonResponse_(obj) {
     window.onload = function () {
       initTheme();
       applySidebarState();
+      updateAuthUI();
       updateSyncBadge();
       populateClientFilter();
       populateResponsableFilter();
@@ -4121,7 +5024,11 @@ function jsonResponse_(obj) {
       renderNavigation();
       renderCurrentView();
       if (state.scriptUrl) {
-        syncFromAppsScript(true);
+        if (state.authToken) {
+          syncFromAppsScript(true);
+        } else {
+          openLoginModal();
+        }
       }
     };
   </script>

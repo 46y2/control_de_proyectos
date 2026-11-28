@@ -1,15 +1,29 @@
 /**
  * API_WEBAPP.gs — Control de Proyectos Outside Co.
- * Backend bidireccional (doGet + doPost) para Google Sheets, Gmail y Calendar.
+ * Backend bidireccional (POST con autenticación por token firmado HMAC-SHA256)
+ * para Google Sheets, Gmail y Calendar.
  *
- * Cómo publicar:
+ * ============================================================================
+ * CONFIGURACIÓN INICIAL (1 sola vez, costo $0):
  * 1. Abre tu Google Sheet -> Extensiones -> Apps Script.
- * 2. Pega este archivo y guarda.
- * 3. Implementar -> Nueva implementación -> Aplicación web.
+ * 2. Pega este archivo completo y guarda.
+ * 3. Recarga tu Google Sheet: aparecerá el menú "🔐 Outside Co. Auth".
+ *    Usa "➕ Crear / Actualizar Usuario" para crear tu primer usuario Admin
+ *    (también puedes ejecutar la función `inicializarPrimerAdmin` desde aquí).
+ * 4. Implementar -> Administrar implementaciones -> Editar (lápiz) -> Nueva versión.
  *    - Ejecutar como: Yo
- *    - Quién tiene acceso: Según tu política interna
- * 4. Copia la URL (/exec) y pégala en el modal "</> Apps Script" del portal.
+ *    - Quién tiene acceso: Cualquier persona (la seguridad ahora la aplica el token HMAC)
+ * 5. En el portal web, pega tu URL (/exec) e inicia sesión con tu correo y clave.
+ * ============================================================================
  */
+
+const AUTH_CONFIG = {
+  SECRET_PROP: 'OUTSIDE_AUTH_SECRET',
+  TTL_HOURS_PROP: 'OUTSIDE_TOKEN_TTL_HOURS',
+  DEFAULT_TTL_HOURS: 168, // 7 días
+  MAX_LOGIN_ATTEMPTS: 5,
+  LOCKOUT_SECONDS: 900 // 15 minutos
+};
 
 const SHEET_SCHEMAS = {
   proyectos: {
@@ -65,15 +79,126 @@ const SHEET_SCHEMAS = {
       'Tipo Evento', 'Título / Objetivo', 'Participantes Clave', 'Estado',
       'Link Reunión / Notas', 'Ubicación / Sala', 'Ruta Google Maps', 'Estado Sync Calendar'
     ]
+  },
+  usuarios: {
+    name: 'Usuarios',
+    aliases: ['Usuarios', 'Accesos'],
+    idHeaders: ['Email', 'email'],
+    headers: [
+      'Email', 'Nombre', 'Rol', 'Salt', 'Hash Clave', 'Activo', 'Último Acceso'
+    ]
   }
 };
 
-function doGet() {
-  try {
-    return jsonResponse_({ status: 'ok', ...buildFullPayload_() });
-  } catch (err) {
-    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+// =========================================================================
+// MENÚ EN GOOGLE SHEETS PARA GESTIÓN DE USUARIOS (SIN TOCAR CÓDIGO)
+// =========================================================================
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🔐 Outside Co. Auth')
+    .addItem('➕ Crear / Actualizar Usuario', 'uiCrearOActualizarUsuario')
+    .addItem('🔑 Resetear Clave de Usuario', 'uiResetearClaveUsuario')
+    .addSeparator()
+    .addItem('🛡️ Rotar Secreto (Cerrar todas las sesiones)', 'uiRotarSecretoSesiones')
+    .addToUi();
+}
+
+function uiCrearOActualizarUsuario() {
+  const ui = SpreadsheetApp.getUi();
+  const emailRes = ui.prompt('Crear / Actualizar Usuario', 'Correo electrónico del usuario:', ui.ButtonSet.OK_CANCEL);
+  if (emailRes.getSelectedButton() !== ui.Button.OK) return;
+  const email = emailRes.getResponseText().trim().toLowerCase();
+  if (!email || email.indexOf('@') === -1) {
+    ui.alert('Correo electrónico no válido.');
+    return;
   }
+
+  const nombreRes = ui.prompt('Nombre Completo', 'Nombre visible del usuario (ej: Christian Díaz):', ui.ButtonSet.OK_CANCEL);
+  if (nombreRes.getSelectedButton() !== ui.Button.OK) return;
+  const nombre = nombreRes.getResponseText().trim() || email;
+
+  const rolRes = ui.prompt('Rol del Usuario', 'Escribe "admin" o "consultor" (por defecto: consultor):', ui.ButtonSet.OK_CANCEL);
+  if (rolRes.getSelectedButton() !== ui.Button.OK) return;
+  const rol = (rolRes.getResponseText().trim().toLowerCase() === 'admin') ? 'admin' : 'consultor';
+
+  const passRes = ui.prompt('Contraseña Inicial', 'Ingresa la contraseña (mínimo 8 caracteres):', ui.ButtonSet.OK_CANCEL);
+  if (passRes.getSelectedButton() !== ui.Button.OK) return;
+  const clave = passRes.getResponseText();
+  if (!clave || clave.length < 8) {
+    ui.alert('La contraseña debe tener al menos 8 caracteres.');
+    return;
+  }
+
+  const msg = crearOActualizarUsuario_(email, nombre, rol, clave, true);
+  getAuthSecret_(); // Garantiza que el secreto HMAC esté inicializado
+  ui.alert('✅ ' + msg);
+}
+
+function uiResetearClaveUsuario() {
+  const ui = SpreadsheetApp.getUi();
+  const emailRes = ui.prompt('Resetear Clave', 'Correo del usuario a actualizar:', ui.ButtonSet.OK_CANCEL);
+  if (emailRes.getSelectedButton() !== ui.Button.OK) return;
+  const email = emailRes.getResponseText().trim().toLowerCase();
+  if (!email) return;
+
+  const passRes = ui.prompt('Nueva Contraseña', 'Ingresa la nueva contraseña (mínimo 8 caracteres):', ui.ButtonSet.OK_CANCEL);
+  if (passRes.getSelectedButton() !== ui.Button.OK) return;
+  const clave = passRes.getResponseText();
+  if (!clave || clave.length < 8) {
+    ui.alert('La contraseña debe tener al menos 8 caracteres.');
+    return;
+  }
+
+  try {
+    const existing = findUserByEmail_(email);
+    if (!existing) throw new Error('Usuario no encontrado: ' + email);
+    const msg = crearOActualizarUsuario_(email, existing.nombre, existing.rol, clave, existing.activo);
+    ui.alert('✅ ' + msg);
+  } catch (err) {
+    ui.alert('⚠️ ' + err.message);
+  }
+}
+
+function uiRotarSecretoSesiones() {
+  const ui = SpreadsheetApp.getUi();
+  const confirm = ui.alert(
+    'Rotar Secreto HMAC',
+    'Esto invalidará todos los tokens activos y obligará a todos los usuarios a iniciar sesión nuevamente. ¿Continuar?',
+    ui.ButtonSet.YES_NO
+  );
+  if (confirm !== ui.Button.YES) return;
+  rotarSecretoSesiones();
+  ui.alert('🛡️ Secreto HMAC rotado. Todas las sesiones anteriores fueron cerradas.');
+}
+
+/**
+ * Alternativa rápida desde el editor de Apps Script:
+ * Edita los datos abajo, guarda y presiona ▶ Ejecutar una vez.
+ */
+function inicializarPrimerAdmin() {
+  const email = 'admin@outsidecompany.cl';
+  const nombre = 'Christian Díaz';
+  const claveTemporal = 'CambiarClave2026!';
+  getAuthSecret_();
+  const res = crearOActualizarUsuario_(email, nombre, 'admin', claveTemporal, true);
+  Logger.log(res);
+}
+
+function rotarSecretoSesiones() {
+  const newSecret = Utilities.getUuid() + '-' + Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty(AUTH_CONFIG.SECRET_PROP, newSecret);
+  return true;
+}
+
+// =========================================================================
+// ENDPOINTS HTTP (doGet bloqueado + doPost autenticado)
+// =========================================================================
+function doGet() {
+  return jsonResponse_({
+    status: 'error',
+    code: 'AUTH_REQUIRED',
+    message: 'Este Web App requiere autenticación vía POST con token de sesión.'
+  });
 }
 
 function doPost(e) {
@@ -82,11 +207,32 @@ function doPost(e) {
     const body = JSON.parse(raw);
     const action = String(body.action || '').trim();
     const data = body.data || {};
-    let message = 'Operación completada en Google Sheets.';
 
+    // Acción pública: Login
+    if (action === 'login') {
+      return jsonResponse_(handleLogin_(data));
+    }
+
+    // Todas las demás acciones requieren token HMAC válido y usuario activo
+    const authUser = verifyToken_(body.token);
+
+    if (action === 'getData') {
+      return jsonResponse_({
+        status: 'ok',
+        user: authUser,
+        ...buildFullPayload_()
+      });
+    }
+
+    if (action === 'changePassword') {
+      const result = handleChangePassword_(authUser, data);
+      return jsonResponse_(result);
+    }
+
+    let message = 'Operación completada en Google Sheets.';
     switch (action) {
       case 'createProyecto':
-        message = handleCreateProyecto_(data);
+        message = handleCreateProyecto_(data, authUser);
         break;
       case 'updateProyecto':
         message = handleUpdateProyecto_(data);
@@ -95,16 +241,16 @@ function doPost(e) {
         message = handleUpdateFinanzasProyecto_(data);
         break;
       case 'createCliente':
-        message = handleCreateCliente_(data);
+        message = handleCreateCliente_(data, authUser);
         break;
       case 'updateCliente':
         message = handleUpdateCliente_(data);
         break;
       case 'createComunicacion':
-        message = handleCreateComunicacion_(data);
+        message = handleCreateComunicacion_(data, authUser);
         break;
       case 'createEntregable':
-        message = handleCreateEntregable_(data);
+        message = handleCreateEntregable_(data, authUser);
         break;
       case 'updateEntregable':
         message = handleUpdateEntregable_(data);
@@ -113,25 +259,302 @@ function doPost(e) {
         message = handleCreateHito_(data);
         break;
       case 'sendEmailProyecto':
-        message = handleSendEmailProyecto_(data);
+        message = handleSendEmailProyecto_(data, authUser);
         break;
       default:
         throw new Error('Acción no soportada: ' + action);
     }
 
-    return jsonResponse_({ status: 'ok', message: message, ...buildFullPayload_() });
+    return jsonResponse_({
+      status: 'ok',
+      message: message,
+      user: authUser,
+      ...buildFullPayload_()
+    });
   } catch (err) {
-    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+    return jsonResponse_({
+      status: 'error',
+      code: err.code || 'SERVER_ERROR',
+      message: err.message || String(err)
+    });
   }
+}
+
+// =========================================================================
+// AUTENTICACIÓN, HASHING SHA-256 Y TOKENS FIRMADOS HMAC-SHA256
+// =========================================================================
+function authError_(code, message) {
+  const err = new Error(message);
+  err.code = code;
+  return err;
+}
+
+function getAuthSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty(AUTH_CONFIG.SECRET_PROP);
+  if (!secret) {
+    secret = Utilities.getUuid() + '-' + Utilities.getUuid();
+    props.setProperty(AUTH_CONFIG.SECRET_PROP, secret);
+  }
+  return secret;
+}
+
+function getTokenTtlSeconds_() {
+  const raw = PropertiesService.getScriptProperties().getProperty(AUTH_CONFIG.TTL_HOURS_PROP);
+  const hours = Number(raw);
+  const validHours = (!isNaN(hours) && hours > 0) ? hours : AUTH_CONFIG.DEFAULT_TTL_HOURS;
+  return Math.round(validHours * 3600);
+}
+
+function sha256Hex_(text) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
+  return digest.map(function (b) {
+    const v = b < 0 ? b + 256 : b;
+    return (v < 16 ? '0' : '') + v.toString(16);
+  }).join('');
+}
+
+function hashPassword_(salt, password) {
+  return sha256Hex_(String(salt) + ':' + String(password));
+}
+
+function base64UrlEncode_(strOrBytes) {
+  const raw = (typeof strOrBytes === 'string')
+    ? Utilities.base64EncodeWebSafe(strOrBytes, Utilities.Charset.UTF_8)
+    : Utilities.base64EncodeWebSafe(strOrBytes);
+  return raw.replace(/=+$/, '');
+}
+
+function base64UrlDecodeString_(b64url) {
+  let padded = String(b64url || '');
+  while (padded.length % 4 !== 0) padded += '=';
+  const bytes = Utilities.base64DecodeWebSafe(padded);
+  return Utilities.newBlob(bytes).getDataAsString('UTF-8');
+}
+
+function constantTimeEquals_(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function signSessionToken_(user) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expSec = nowSec + getTokenTtlSeconds_();
+  const payload = {
+    email: user.email,
+    nombre: user.nombre,
+    rol: user.rol,
+    iat: nowSec,
+    exp: expSec
+  };
+  const payloadB64 = base64UrlEncode_(JSON.stringify(payload));
+  const sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getAuthSecret_(), Utilities.Charset.UTF_8);
+  const sigB64 = base64UrlEncode_(sigBytes);
+  return { token: payloadB64 + '.' + sigB64, exp: expSec };
+}
+
+function verifyToken_(token) {
+  if (!token || typeof token !== 'string' || token.indexOf('.') === -1) {
+    throw authError_('AUTH_REQUIRED', 'Debes iniciar sesión para acceder a los datos.');
+  }
+  const parts = token.split('.');
+  if (parts.length !== 2) {
+    throw authError_('AUTH_INVALID', 'Token de sesión inválido.');
+  }
+  const payloadB64 = parts[0];
+  const sigB64 = parts[1];
+  const expectedSigBytes = Utilities.computeHmacSha256Signature(payloadB64, getAuthSecret_(), Utilities.Charset.UTF_8);
+  const expectedSigB64 = base64UrlEncode_(expectedSigBytes);
+
+  if (!constantTimeEquals_(sigB64, expectedSigB64)) {
+    throw authError_('AUTH_INVALID', 'Firma de sesión inválida o secreto rotado.');
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(base64UrlDecodeString_(payloadB64));
+  } catch (e) {
+    throw authError_('AUTH_INVALID', 'Token de sesión corrupto.');
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < nowSec) {
+    throw authError_('AUTH_INVALID', 'Tu sesión ha expirado. Vuelve a iniciar sesión.');
+  }
+
+  // Verificación en vivo de estado Activo en hoja Usuarios (revocación inmediata)
+  const liveUser = findUserByEmail_(payload.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Tu cuenta fue desactivada o no existe.');
+  }
+
+  return {
+    email: liveUser.email,
+    nombre: liveUser.nombre,
+    rol: liveUser.rol,
+    exp: payload.exp
+  };
+}
+
+function isTruthyFlag_(val) {
+  if (val === true || val === 1) return true;
+  const s = String(val || '').trim().toLowerCase();
+  return s === 'true' || s === 'si' || s === 'sí' || s === '1' || s === 'activo' || s === 'activa';
+}
+
+function findUserByEmail_(email) {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return null;
+  const sheet = getOrCreateSheet_('usuarios');
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return null;
+  const headers = values[0].map(function (h) { return String(h || '').trim(); });
+  const idxEmail = headers.indexOf('Email');
+  const idxNombre = headers.indexOf('Nombre');
+  const idxRol = headers.indexOf('Rol');
+  const idxSalt = headers.indexOf('Salt');
+  const idxHash = headers.indexOf('Hash Clave');
+  const idxActivo = headers.indexOf('Activo');
+  if (idxEmail < 0) return null;
+
+  for (let r = 1; r < values.length; r++) {
+    const rowEmail = String(values[r][idxEmail] || '').trim().toLowerCase();
+    if (rowEmail === target) {
+      return {
+        rowNumber: r + 1,
+        email: rowEmail,
+        nombre: idxNombre >= 0 ? String(values[r][idxNombre] || rowEmail).trim() : rowEmail,
+        rol: idxRol >= 0 ? String(values[r][idxRol] || 'consultor').trim() : 'consultor',
+        salt: idxSalt >= 0 ? String(values[r][idxSalt] || '').trim() : '',
+        hash: idxHash >= 0 ? String(values[r][idxHash] || '').trim() : '',
+        activo: idxActivo >= 0 ? isTruthyFlag_(values[r][idxActivo]) : false
+      };
+    }
+  }
+  return null;
+}
+
+function crearOActualizarUsuario_(email, nombre, rol, clavePlana, activo) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) throw new Error('Email requerido.');
+  const sheet = getOrCreateSheet_('usuarios');
+  const salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  const hash = hashPassword_(salt, clavePlana);
+  const existing = findUserByEmail_(cleanEmail);
+
+  if (existing) {
+    updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, cleanEmail, {
+      'Nombre': nombre,
+      'Rol': rol,
+      'Salt': salt,
+      'Hash Clave': hash,
+      'Activo': Boolean(activo)
+    });
+    return 'Usuario ' + cleanEmail + ' actualizado correctamente.';
+  }
+
+  appendRecord_(sheet, {
+    'Email': cleanEmail,
+    'Nombre': nombre,
+    'Rol': rol,
+    'Salt': salt,
+    'Hash Clave': hash,
+    'Activo': Boolean(activo),
+    'Último Acceso': ''
+  });
+  return 'Usuario ' + cleanEmail + ' creado correctamente.';
+}
+
+function handleLogin_(data) {
+  const email = String(data.email || '').trim().toLowerCase();
+  const password = String(data.password || '');
+  if (!email || !password) {
+    throw authError_('AUTH_FAILED', 'Ingresa tu correo y contraseña.');
+  }
+
+  // Protección anti fuerza bruta (máx. 5 intentos cada 15 minutos por correo)
+  const cache = CacheService.getScriptCache();
+  const attemptKey = 'login_fail_' + sha256Hex_(email).slice(0, 24);
+  const failCount = Number(cache.get(attemptKey) || 0);
+  if (failCount >= AUTH_CONFIG.MAX_LOGIN_ATTEMPTS) {
+    throw authError_('RATE_LIMITED', 'Demasiados intentos fallidos. Espera 15 minutos e intenta nuevamente.');
+  }
+
+  const user = findUserByEmail_(email);
+  const computedHash = user ? hashPassword_(user.salt, password) : '';
+  const valid = Boolean(user && user.activo && user.hash && constantTimeEquals_(computedHash, user.hash));
+
+  if (!valid) {
+    cache.put(attemptKey, String(failCount + 1), AUTH_CONFIG.LOCKOUT_SECONDS);
+    throw authError_('AUTH_FAILED', 'Credenciales inválidas o cuenta inactiva.');
+  }
+
+  cache.remove(attemptKey);
+
+  // Registrar último acceso
+  try {
+    const sheet = getOrCreateSheet_('usuarios');
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    updateRecordById_(sheet, SHEET_SCHEMAS.usuarios.idHeaders, user.email, { 'Último Acceso': nowStr });
+  } catch (e) {}
+
+  const signed = signSessionToken_(user);
+  return {
+    status: 'ok',
+    message: 'Bienvenido, ' + user.nombre + '.',
+    token: signed.token,
+    user: {
+      email: user.email,
+      nombre: user.nombre,
+      rol: user.rol,
+      exp: signed.exp
+    },
+    ...buildFullPayload_()
+  };
+}
+
+function handleChangePassword_(authUser, data) {
+  const currentPassword = String(data.currentPassword || '');
+  const newPassword = String(data.newPassword || '');
+  if (!currentPassword || newPassword.length < 8) {
+    throw new Error('La nueva contraseña debe tener al menos 8 caracteres.');
+  }
+  const liveUser = findUserByEmail_(authUser.email);
+  if (!liveUser || !liveUser.activo) {
+    throw authError_('AUTH_INVALID', 'Cuenta no disponible.');
+  }
+  const computedHash = hashPassword_(liveUser.salt, currentPassword);
+  if (!constantTimeEquals_(computedHash, liveUser.hash)) {
+    throw new Error('La contraseña actual es incorrecta.');
+  }
+
+  crearOActualizarUsuario_(liveUser.email, liveUser.nombre, liveUser.rol, newPassword, true);
+  const signed = signSessionToken_(liveUser);
+  return {
+    status: 'ok',
+    message: 'Contraseña actualizada correctamente.',
+    token: signed.token,
+    user: {
+      email: liveUser.email,
+      nombre: liveUser.nombre,
+      rol: liveUser.rol,
+      exp: signed.exp
+    }
+  };
 }
 
 // =========================================================================
 // HANDLERS DE NEGOCIO
 // =========================================================================
-function handleCreateProyecto_(d) {
+function handleCreateProyecto_(d, authUser) {
   const sheet = getOrCreateSheet_('proyectos');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.proyectos.idHeaders, 'PRJ');
-  const today = todayIso_();
   appendRecord_(sheet, {
     'ID Proyecto': nextId,
     'Cliente': d.cliente || '',
@@ -148,11 +571,11 @@ function handleCreateProyecto_(d) {
     'Fecha Próximo Pago': d.fechaEntrega || '',
     'Estado Cobranza': 'Por Facturar',
     'Hito Facturación / Glosa': '',
-    'Fecha Inicio': today,
+    'Fecha Inicio': todayIso_(),
     'Fecha Entrega Comprometida': d.fechaEntrega || '',
-    'Responsable': d.responsable || '',
+    'Responsable': d.responsable || (authUser ? authUser.nombre : ''),
     'Próximo Paso': d.proximoPaso || '',
-    'Último Resumen Correo (IA)': 'Creado desde Portal SaaS Outside Co.',
+    'Último Resumen Correo (IA)': 'Creado por ' + (authUser ? authUser.nombre : 'Portal SaaS Outside Co.'),
     'Carpeta Drive Proyecto': d.driveUrl || ''
   });
   return 'Proyecto ' + nextId + ' guardado en Google Sheets.';
@@ -182,7 +605,7 @@ function handleUpdateFinanzasProyecto_(d) {
   return 'Finanzas del proyecto ' + d.id + ' actualizadas en Google Sheets.';
 }
 
-function handleCreateCliente_(d) {
+function handleCreateCliente_(d, authUser) {
   const sheet = getOrCreateSheet_('clientes');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.clientes.idHeaders, 'CLI');
   appendRecord_(sheet, {
@@ -199,7 +622,7 @@ function handleCreateCliente_(d) {
     'Etiqueta Gmail': d.empresa ? 'Outside/' + String(d.empresa).replace(/\s+/g, '-') : '',
     'Sincronización Contactos': 'Pendiente',
     'Sponsor Ejecutivo': d.sponsor || '',
-    'Responsable Outside': d.responsable || '',
+    'Responsable Outside': d.responsable || (authUser ? authUser.nombre : ''),
     'Estado Cuenta': d.estadoCuenta || 'Activa',
     'Notas': d.notas || ''
   });
@@ -228,7 +651,7 @@ function handleUpdateCliente_(d) {
   return 'Ficha cliente ' + d.id + ' actualizada en Google Sheets.';
 }
 
-function handleCreateComunicacion_(d) {
+function handleCreateComunicacion_(d, authUser) {
   const sheet = getOrCreateSheet_('comunicaciones');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.comunicaciones.idHeaders, 'COM');
   appendRecord_(sheet, {
@@ -241,13 +664,13 @@ function handleCreateComunicacion_(d) {
     'Resumen Ejecutivo': d.resumen || '',
     'Acuerdos / Compromisos': d.acuerdos || '',
     'Próxima Acción': d.proximaAccion || '',
-    'Responsable Seguimiento': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Responsable Seguimiento': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Fecha Límite': d.fechaLimite || ''
   });
   return 'Comunicación ' + nextId + ' registrada en bitácora.';
 }
 
-function handleCreateEntregable_(d) {
+function handleCreateEntregable_(d, authUser) {
   const sheet = getOrCreateSheet_('entregables');
   const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.entregables.idHeaders, 'DOC');
   appendRecord_(sheet, {
@@ -260,7 +683,7 @@ function handleCreateEntregable_(d) {
     'Estado': d.estadoDoc || d.estado || 'Borrador',
     'Fecha': d.fecha || todayIso_(),
     'Enlace / Ubicación Drive': d.driveUrl || '',
-    'Responsable': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Responsable': d.responsable || (authUser ? authUser.nombre : 'Equipo Outside'),
     'Notas de Respaldo': d.notas || ''
   });
   return 'Entregable ' + nextId + ' vinculado en Google Sheets.';
@@ -304,10 +727,11 @@ function handleCreateHito_(d) {
   return 'Hito ' + nextId + ' agendado en Google Sheets.';
 }
 
-function handleSendEmailProyecto_(d) {
+function handleSendEmailProyecto_(d, authUser) {
   if (!d.para) throw new Error('Debe indicar un correo destinatario.');
   const options = {};
   if (d.cc) options.cc = d.cc;
+  if (authUser && authUser.email) options.replyTo = authUser.email;
   GmailApp.sendEmail(d.para, d.asunto || 'Seguimiento Outside Co.', d.cuerpo || '', options);
 
   handleCreateComunicacion_({
@@ -319,7 +743,7 @@ function handleSendEmailProyecto_(d) {
     resumen: '[Enviado] ' + (d.asunto || '') + ' — ' + (d.cuerpo || ''),
     acuerdos: '',
     proximaAccion: d.proximaAccion || ''
-  });
+  }, authUser);
   return 'Correo enviado por Gmail y registrado en bitácora.';
 }
 
@@ -406,8 +830,9 @@ function updateRecordById_(sheet, idHeaderCandidates, idValue, updatesObj) {
   if (idCol < 0) throw new Error('No se encontró la columna de ID en ' + sheet.getName());
 
   let targetRowIdx = -1;
+  const normalizedTarget = String(idValue || '').trim().toLowerCase();
   for (let r = 1; r < values.length; r++) {
-    if (String(values[r][idCol]).trim() === String(idValue).trim()) {
+    if (String(values[r][idCol] || '').trim().toLowerCase() === normalizedTarget) {
       targetRowIdx = r + 1;
       break;
     }
