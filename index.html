@@ -21,7 +21,7 @@
   </script>
 </head>
 <body class="bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/30">
-  <div id="mobileBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+  <div id="mobileBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden"></div>
 
   <div class="min-h-screen flex">
     <!-- Barra Lateral -->
@@ -29,13 +29,13 @@
       <div class="p-3.5 space-y-4 overflow-y-auto">
         <div class="flex items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-indigo-600/25 shrink-0">O</div>
-            <div class="sidebar-label min-w-0">
-              <div class="text-sm font-extrabold tracking-tight truncate">Outside Co.</div>
-              <div class="text-[10px] text-slate-400 truncate">Non-linear thinkers</div>
+            <div id="sidebarCompactLogo" class="hidden w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-base items-center justify-center shadow-md shadow-indigo-600/25 shrink-0">O</div>
+            <div class="sidebar-label min-w-0 flex items-center">
+              <img src="assets/outside-logo-black.png" alt="Outside Co. — Non-linear thinkers" class="h-10 w-auto object-contain block dark:hidden" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
+              <img src="assets/outside-logo-white.png" alt="Outside Co. — Non-linear thinkers" class="h-10 w-auto object-contain hidden dark:block" onerror="this.style.display='none';document.getElementById('sidebarCompactLogo')?.classList.replace('hidden','flex');" />
             </div>
           </div>
-          <button type="button" onclick="toggleSidebar()" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onclick="toggleSidebar()" aria-label="Contraer o expandir barra lateral" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
             <svg id="collapseIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
@@ -96,8 +96,8 @@
       <!-- Barra de Filtros + Contenido -->
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
         <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3 flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-semibold text-indigo-400 px-1.5">Filtros</span>
-          <input id="globalSearchInput" oninput="applyFilters()" type="text" placeholder="Buscar iniciativa, cliente o documento..." class="flex-1 min-w-[180px] rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
+          <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 px-1.5">Filtros</span>
+          <input id="globalSearchInput" oninput="onGlobalSearchInput()" type="text" placeholder="Buscar iniciativa, cliente o documento..." class="flex-1 min-w-[180px] rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs focus:outline-none focus:border-indigo-500" />
           <select id="filterCliente" onchange="applyFilters()" class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs">
             <option value="">Todos los Clientes</option>
           </select>
@@ -122,7 +122,7 @@
             <option value="Christian">Christian Díaz</option>
             <option value="Ricardo">Ricardo Herrera</option>
           </select>
-          <button type="button" onclick="resetFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Limpiar</button>
+          <button type="button" onclick="resetFilters()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Limpiar</button>
         </div>
 
         <div id="toastBanner" class="hidden">
@@ -136,7 +136,7 @@
   </div>
 
   <!-- Modal Configuración Apps Script -->
-  <div id="configModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="configModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -164,7 +164,7 @@
   </div>
 
   <!-- Visor Documental Google Drive -->
-  <div id="driveViewerModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="driveViewerModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-4xl h-[85vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -190,7 +190,7 @@
   </div>
 
   <!-- Modal Crear Proyecto -->
-  <div id="createProyectoModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="createProyectoModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Nueva Solicitud / Proyecto Outside Co.</h3>
@@ -284,7 +284,7 @@
   </div>
 
   <!-- Drawer Detalle Proyecto -->
-  <div id="proyectoDrawer" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex justify-end">
+  <div id="proyectoDrawer" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex justify-end">
     <div class="w-full max-w-xl h-full bg-white dark:bg-[#111625] border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
         <div class="min-w-0">
@@ -299,7 +299,7 @@
   </div>
 
   <!-- Modal Crear Cliente -->
-  <div id="createClienteModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="createClienteModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Nuevo Cliente / Contacto CRM</h3>
@@ -384,7 +384,7 @@
   </div>
 
   <!-- Modal Editar Cliente -->
-  <div id="editClienteModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="editClienteModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -449,9 +449,16 @@
             <input id="editCliSponsor" type="text" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Dirección Casa Matriz</label>
-            <input id="editCliDireccion" type="text" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            <label class="block font-semibold mb-1">Responsable Outside</label>
+            <select id="editCliResponsable" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2">
+              <option value="Christian Díaz">Christian Díaz</option>
+              <option value="Ricardo Herrera">Ricardo Herrera</option>
+            </select>
           </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Dirección Casa Matriz</label>
+          <input id="editCliDireccion" type="text" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
         </div>
         <div>
           <label class="block font-semibold mb-1">Notas</label>
@@ -466,7 +473,7 @@
   </div>
 
   <!-- Modal Enviar Correo Gmail -->
-  <div id="sendEmailModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="sendEmailModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -514,7 +521,7 @@
   </div>
 
   <!-- Modal Enviar WhatsApp -->
-  <div id="sendWhatsAppModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="sendWhatsAppModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -552,7 +559,7 @@
   </div>
 
   <!-- Modal Registrar Comunicación -->
-  <div id="createComModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="createComModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Registrar Comunicación en Bitácora</h3>
@@ -612,7 +619,7 @@
   </div>
 
   <!-- Modal Vincular Entregable -->
-  <div id="createDocModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="createDocModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Vincular Entregable / Respaldo Drive</h3>
@@ -636,6 +643,7 @@
               <option value="Benchmark Report">Benchmark Report</option>
               <option value="Presentación Comercial">Presentación Comercial</option>
               <option value="Propuesta / Contrato">Propuesta / Contrato</option>
+              <option value="Minuta / Acta">Minuta / Acta</option>
               <option value="Entregable Final">Entregable Final</option>
               <option value="Insumo Cliente">Insumo Cliente</option>
             </select>
@@ -675,7 +683,7 @@
   </div>
 
   <!-- Modal Editar Entregable / Documento Drive -->
-  <div id="editDocModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="editDocModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -744,7 +752,7 @@
   </div>
 
   <!-- Modal Agendar Hito -->
-  <div id="createHitoModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="createHitoModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Agendar Hito / Reunión (Google Calendar)</h3>
@@ -811,7 +819,7 @@
   </div>
 
   <!-- Modal Actualizar Finanzas & Flujo de Caja -->
-  <div id="editFinanzasModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="editFinanzasModal" role="dialog" aria-modal="true" data-modal-backdrop class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -1107,6 +1115,49 @@
         .replace(/'/g, '&#39;');
     }
 
+    function debounce(fn, waitMs = 180) {
+      let timer = null;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), waitMs);
+      };
+    }
+
+    function parseLocalDate(dateStr) {
+      const m = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function getLocalTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function sanitizeHttpsUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      try {
+        const parsed = new URL(s);
+        if (parsed.protocol === 'https:') return parsed.href;
+      } catch (e) {}
+      return '';
+    }
+
+    function generateNextId(list, prefix) {
+      const re = new RegExp(`^${prefix}-(\\d+)$`, 'i');
+      let maxNum = 0;
+      (list || []).forEach(item => {
+        const match = String(item && item.id || '').trim().match(re);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
     function initTheme() {
       const saved = localStorage.getItem(STORAGE_KEYS.THEME);
       if (saved === 'light') document.documentElement.classList.remove('dark');
@@ -1122,16 +1173,25 @@
     function applySidebarState() {
       const sb = document.getElementById('sidebar');
       const icon = document.getElementById('collapseIcon');
+      const compactLogo = document.getElementById('sidebarCompactLogo');
       if (!sb) return;
       if (state.sidebarCollapsed) {
         sb.classList.remove('w-64');
         sb.classList.add('w-20');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
+        if (compactLogo) {
+          compactLogo.classList.remove('hidden');
+          compactLogo.classList.add('flex');
+        }
         if (icon) icon.style.transform = 'rotate(180deg)';
       } else {
         sb.classList.remove('w-20');
         sb.classList.add('w-64');
         sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
+        if (compactLogo) {
+          compactLogo.classList.add('hidden');
+          compactLogo.classList.remove('flex');
+        }
         if (icon) icon.style.transform = 'rotate(0deg)';
       }
     }
@@ -1182,9 +1242,9 @@
       if (!banner || !text) return;
       text.textContent = msg;
       const colors = {
-        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400',
-        warning: 'bg-amber-500/15 border-amber-500/40 text-amber-400',
-        info: 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400',
+        warning: 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400',
+        info: 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
       };
       banner.className = `rounded-xl border px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
     }
@@ -1198,7 +1258,7 @@
       if (!tip) {
         tip = document.createElement('div');
         tip.id = 'globalD3Tooltip';
-        tip.className = 'fixed z-50 pointer-events-none max-w-xs rounded-xl bg-slate-900/95 border border-slate-700/90 px-3 py-2 text-xs text-slate-100 shadow-xl backdrop-blur-xs';
+        tip.className = 'fixed z-50 pointer-events-none max-w-xs rounded-xl bg-slate-900/95 border border-slate-700/90 px-3 py-2 text-xs text-slate-100 shadow-xl backdrop-blur-sm';
         document.body.appendChild(tip);
       }
       tip.innerHTML = html;
@@ -1229,6 +1289,31 @@
       if (sorted.includes(current)) sel.value = current;
     }
 
+    function populateResponsableFilter() {
+      const sel = document.getElementById('filterResponsable');
+      if (!sel) return;
+      const current = sel.value;
+      const map = new Map([
+        ['christian díaz', 'Christian Díaz'],
+        ['ricardo herrera', 'Ricardo Herrera']
+      ]);
+      const addResp = (raw) => {
+        const clean = String(raw || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!map.has(key)) map.set(key, clean);
+      };
+      (state.data.proyectos || []).forEach(p => addResp(p.responsable));
+      (state.data.clientes || []).forEach(c => addResp(c.responsable));
+      (state.data.comunicaciones || []).forEach(m => addResp(m.responsable));
+      (state.data.entregables || []).forEach(d => addResp(d.responsable));
+
+      const sorted = Array.from(map.values()).sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = '<option value="">Todos los Responsables</option>' +
+        sorted.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (sorted.includes(current)) sel.value = current;
+    }
+
     function applyFilters() {
       state.filters.search = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
       state.filters.cliente = document.getElementById('filterCliente')?.value || '';
@@ -1237,6 +1322,8 @@
       state.filters.responsable = document.getElementById('filterResponsable')?.value || '';
       renderCurrentView();
     }
+
+    const onGlobalSearchInput = debounce(() => applyFilters(), 180);
 
     function resetFilters() {
       if (document.getElementById('globalSearchInput')) document.getElementById('globalSearchInput').value = '';
@@ -1272,13 +1359,13 @@
     function badgeEstado(estado) {
       const s = String(estado || '');
       const low = s.toLowerCase();
-      let cls = 'bg-slate-500/15 text-slate-400';
+      let cls = 'bg-slate-500/15 text-slate-600 dark:text-slate-400';
       if (low.includes('ejecu') || low.includes('aprob') || low.includes('confirm') || low.includes('día') || low.includes('pagado total')) {
-        cls = 'bg-emerald-500/15 text-emerald-400';
+        cls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400';
       } else if (low.includes('propuesta') || low.includes('negoci') || low.includes('enviado') || low.includes('programado')) {
-        cls = 'bg-indigo-500/15 text-indigo-400';
+        cls = 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
       } else if (low.includes('pagar') || low.includes('pendiente') || low.includes('revis')) {
-        cls = 'bg-amber-500/15 text-amber-400';
+        cls = 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
       }
       return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${escapeHtml(s || '—')}</span>`;
     }
@@ -1287,10 +1374,413 @@
     // SINCRONIZACIÓN APPS SCRIPT (doGet + doPost)
     // =========================================================================
     const FULL_APPS_SCRIPT_CODE = `// API_WEBAPP.gs — Control de Proyectos Outside Co.
-// Incluye: createProyecto, updateProyecto, updateFinanzasProyecto,
-// createCliente, updateCliente, createComunicacion, createEntregable,
-// updateEntregable, createHito y sendEmailProyecto.
-// Pega el código completo en Apps Script y publica Nueva Versión.`;
+// También disponible como archivo independiente en apps-script/API_WEBAPP.gs
+const SHEET_SCHEMAS = {
+  proyectos: {
+    name: 'Proyectos',
+    aliases: ['Proyectos & Solicitudes', 'Proyectos'],
+    idHeaders: ['ID Proyecto', 'id'],
+    headers: [
+      'ID Proyecto', 'Cliente', 'Nombre Iniciativa', 'Línea de Servicio',
+      'Etapa Framework Outside', 'Estado Solicitud', 'Prioridad', '% Avance',
+      'Presupuesto / Honorarios', 'Monto Facturado', 'Monto Pagado',
+      'Próximo Pago Estimado', 'Fecha Próximo Pago', 'Estado Cobranza',
+      'Hito Facturación / Glosa', 'Fecha Inicio', 'Fecha Entrega Comprometida',
+      'Responsable', 'Próximo Paso', 'Último Resumen Correo (IA)', 'Carpeta Drive Proyecto'
+    ]
+  },
+  clientes: {
+    name: 'Clientes',
+    aliases: ['Clientes & Contactos', 'Clientes'],
+    idHeaders: ['ID Cliente', 'id'],
+    headers: [
+      'ID Cliente', 'Empresa', 'Industria', 'Tipo Relación', 'Contacto Principal',
+      'Cargo', 'Email', 'Teléfono', 'Dirección Casa Matriz / Ubicación',
+      'Enlace Google Maps', 'Etiqueta Gmail', 'Sincronización Contactos',
+      'Sponsor Ejecutivo', 'Responsable Outside', 'Estado Cuenta', 'Notas'
+    ]
+  },
+  comunicaciones: {
+    name: 'Comunicaciones',
+    aliases: ['Comunicaciones & Bitácora', 'Bitácora', 'Comunicaciones'],
+    idHeaders: ['ID Com', 'id'],
+    headers: [
+      'ID Com', 'Fecha', 'Cliente', 'Proyecto', 'Canal', 'Participantes',
+      'Resumen Ejecutivo', 'Acuerdos / Compromisos', 'Próxima Acción',
+      'Responsable Seguimiento', 'Fecha Límite'
+    ]
+  },
+  entregables: {
+    name: 'Entregables',
+    aliases: ['Entregables & Drive', 'Documentos', 'Entregables'],
+    idHeaders: ['ID Doc', 'id'],
+    headers: [
+      'ID Doc', 'Cliente', 'Proyecto', 'Categoría', 'Nombre Documento',
+      'Versión', 'Estado', 'Fecha', 'Enlace / Ubicación Drive',
+      'Responsable', 'Notas de Respaldo'
+    ]
+  },
+  calendario: {
+    name: 'Calendario',
+    aliases: ['Calendario & Hitos', 'Hitos', 'Calendario'],
+    idHeaders: ['ID Evento Calendar', 'id'],
+    headers: [
+      'ID Evento Calendar', 'Fecha', 'Hora / Bloque', 'Cliente', 'Proyecto',
+      'Tipo Evento', 'Título / Objetivo', 'Participantes Clave', 'Estado',
+      'Link Reunión / Notas', 'Ubicación / Sala', 'Ruta Google Maps', 'Estado Sync Calendar'
+    ]
+  }
+};
+
+function doGet() {
+  try {
+    return jsonResponse_({ status: 'ok', ...buildFullPayload_() });
+  } catch (err) {
+    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const action = String(body.action || '').trim();
+    const data = body.data || {};
+    let message = 'Operación completada en Google Sheets.';
+
+    switch (action) {
+      case 'createProyecto': message = handleCreateProyecto_(data); break;
+      case 'updateProyecto': message = handleUpdateProyecto_(data); break;
+      case 'updateFinanzasProyecto': message = handleUpdateFinanzasProyecto_(data); break;
+      case 'createCliente': message = handleCreateCliente_(data); break;
+      case 'updateCliente': message = handleUpdateCliente_(data); break;
+      case 'createComunicacion': message = handleCreateComunicacion_(data); break;
+      case 'createEntregable': message = handleCreateEntregable_(data); break;
+      case 'updateEntregable': message = handleUpdateEntregable_(data); break;
+      case 'createHito': message = handleCreateHito_(data); break;
+      case 'sendEmailProyecto': message = handleSendEmailProyecto_(data); break;
+      default: throw new Error('Acción no soportada: ' + action);
+    }
+
+    return jsonResponse_({ status: 'ok', message: message, ...buildFullPayload_() });
+  } catch (err) {
+    return jsonResponse_({ status: 'error', message: err.message || String(err) });
+  }
+}
+
+function handleCreateProyecto_(d) {
+  const sheet = getOrCreateSheet_('proyectos');
+  const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.proyectos.idHeaders, 'PRJ');
+  appendRecord_(sheet, {
+    'ID Proyecto': nextId,
+    'Cliente': d.cliente || '',
+    'Nombre Iniciativa': d.iniciativa || '',
+    'Línea de Servicio': d.linea || '01 · Loyalty & Benefits',
+    'Etapa Framework Outside': d.etapa || 'Conocer',
+    'Estado Solicitud': d.estado || 'Lead / Descubrimiento',
+    'Prioridad': d.prioridad || 'Media',
+    '% Avance': Number(d.avance || 0),
+    'Presupuesto / Honorarios': Number(d.honorarios || 0),
+    'Monto Facturado': 0,
+    'Monto Pagado': 0,
+    'Próximo Pago Estimado': 0,
+    'Fecha Próximo Pago': d.fechaEntrega || '',
+    'Estado Cobranza': 'Por Facturar',
+    'Hito Facturación / Glosa': '',
+    'Fecha Inicio': todayIso_(),
+    'Fecha Entrega Comprometida': d.fechaEntrega || '',
+    'Responsable': d.responsable || '',
+    'Próximo Paso': d.proximoPaso || '',
+    'Último Resumen Correo (IA)': 'Creado desde Portal SaaS Outside Co.',
+    'Carpeta Drive Proyecto': d.driveUrl || ''
+  });
+  return 'Proyecto ' + nextId + ' guardado en Google Sheets.';
+}
+
+function handleUpdateProyecto_(d) {
+  const sheet = getOrCreateSheet_('proyectos');
+  updateRecordById_(sheet, SHEET_SCHEMAS.proyectos.idHeaders, d.id, {
+    'Estado Solicitud': d.estado,
+    '% Avance': Number(d.avance || 0),
+    'Próximo Paso': d.proximoPaso
+  });
+  return 'Proyecto ' + d.id + ' actualizado en Google Sheets.';
+}
+
+function handleUpdateFinanzasProyecto_(d) {
+  const sheet = getOrCreateSheet_('proyectos');
+  updateRecordById_(sheet, SHEET_SCHEMAS.proyectos.idHeaders, d.id, {
+    'Presupuesto / Honorarios': Number(d.honorarios || 0),
+    'Monto Facturado': Number(d.facturado || 0),
+    'Monto Pagado': Number(d.pagado || 0),
+    'Próximo Pago Estimado': Number(d.proximoPagoMonto || 0),
+    'Fecha Próximo Pago': d.fechaProximoPago || '',
+    'Estado Cobranza': d.estadoCobranza || 'Por Facturar',
+    'Hito Facturación / Glosa': d.hitoFacturacion || ''
+  });
+  return 'Finanzas del proyecto ' + d.id + ' actualizadas en Google Sheets.';
+}
+
+function handleCreateCliente_(d) {
+  const sheet = getOrCreateSheet_('clientes');
+  const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.clientes.idHeaders, 'CLI');
+  appendRecord_(sheet, {
+    'ID Cliente': nextId,
+    'Empresa': d.empresa || '',
+    'Industria': d.industria || '',
+    'Tipo Relación': d.tipoRelacion || 'Cliente Activo',
+    'Contacto Principal': d.contacto || '',
+    'Cargo': d.cargo || '',
+    'Email': d.email || '',
+    'Teléfono': d.telefono || '',
+    'Dirección Casa Matriz / Ubicación': d.direccion || '',
+    'Enlace Google Maps': d.direccion ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.direccion) : '',
+    'Etiqueta Gmail': d.empresa ? 'Outside/' + String(d.empresa).replace(/\\s+/g, '-') : '',
+    'Sincronización Contactos': 'Pendiente',
+    'Sponsor Ejecutivo': d.sponsor || '',
+    'Responsable Outside': d.responsable || '',
+    'Estado Cuenta': d.estadoCuenta || 'Activa',
+    'Notas': d.notas || ''
+  });
+  return 'Cliente ' + nextId + ' creado en Google Sheets.';
+}
+
+function handleUpdateCliente_(d) {
+  const sheet = getOrCreateSheet_('clientes');
+  const updates = {
+    'Empresa': d.empresa,
+    'Industria': d.industria,
+    'Tipo Relación': d.tipoRelacion,
+    'Contacto Principal': d.contacto,
+    'Cargo': d.cargo,
+    'Email': d.email,
+    'Teléfono': d.telefono,
+    'Dirección Casa Matriz / Ubicación': d.direccion,
+    'Sponsor Ejecutivo': d.sponsor,
+    'Estado Cuenta': d.estadoCuenta,
+    'Notas': d.notas
+  };
+  if (d.responsable !== undefined) updates['Responsable Outside'] = d.responsable;
+  updateRecordById_(sheet, SHEET_SCHEMAS.clientes.idHeaders, d.id, updates);
+  return 'Ficha cliente ' + d.id + ' actualizada en Google Sheets.';
+}
+
+function handleCreateComunicacion_(d) {
+  const sheet = getOrCreateSheet_('comunicaciones');
+  const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.comunicaciones.idHeaders, 'COM');
+  appendRecord_(sheet, {
+    'ID Com': nextId,
+    'Fecha': d.fecha || todayIso_(),
+    'Cliente': d.cliente || '',
+    'Proyecto': d.proyecto || '',
+    'Canal': d.canal || 'Email',
+    'Participantes': d.participantes || '',
+    'Resumen Ejecutivo': d.resumen || '',
+    'Acuerdos / Compromisos': d.acuerdos || '',
+    'Próxima Acción': d.proximaAccion || '',
+    'Responsable Seguimiento': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Fecha Límite': d.fechaLimite || ''
+  });
+  return 'Comunicación ' + nextId + ' registrada en bitácora.';
+}
+
+function handleCreateEntregable_(d) {
+  const sheet = getOrCreateSheet_('entregables');
+  const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.entregables.idHeaders, 'DOC');
+  appendRecord_(sheet, {
+    'ID Doc': nextId,
+    'Cliente': d.cliente || '',
+    'Proyecto': d.proyecto || '',
+    'Categoría': d.categoria || 'Entregable Final',
+    'Nombre Documento': d.titulo || '',
+    'Versión': d.version || 'v1.0',
+    'Estado': d.estadoDoc || d.estado || 'Borrador',
+    'Fecha': d.fecha || todayIso_(),
+    'Enlace / Ubicación Drive': d.driveUrl || '',
+    'Responsable': d.responsable || Session.getActiveUser().getEmail() || 'Equipo Outside',
+    'Notas de Respaldo': d.notas || ''
+  });
+  return 'Entregable ' + nextId + ' vinculado en Google Sheets.';
+}
+
+function handleUpdateEntregable_(d) {
+  const sheet = getOrCreateSheet_('entregables');
+  updateRecordById_(sheet, SHEET_SCHEMAS.entregables.idHeaders, d.id, {
+    'Cliente': d.cliente,
+    'Proyecto': d.proyecto,
+    'Categoría': d.categoria,
+    'Nombre Documento': d.titulo,
+    'Versión': d.version,
+    'Estado': d.estadoDoc || d.estado,
+    'Enlace / Ubicación Drive': d.driveUrl,
+    'Notas de Respaldo': d.notas
+  });
+  return 'Entregable ' + d.id + ' actualizado en Google Sheets.';
+}
+
+function handleCreateHito_(d) {
+  const sheet = getOrCreateSheet_('calendario');
+  const nextId = nextPrefixedId_(sheet, SHEET_SCHEMAS.calendario.idHeaders, 'HIT');
+  const ubicacion = d.ubicacion || 'Google Meet';
+  const isVirtual = /meet|zoom|teams|virtual/i.test(ubicacion);
+  appendRecord_(sheet, {
+    'ID Evento Calendar': nextId,
+    'Fecha': d.fecha || todayIso_(),
+    'Hora / Bloque': d.bloque || '',
+    'Cliente': d.cliente || '',
+    'Proyecto': d.proyecto || '',
+    'Tipo Evento': d.tipoEvento || 'Reunión Comercial',
+    'Título / Objetivo': d.titulo || '',
+    'Participantes Clave': d.participantes || '',
+    'Estado': d.estadoHito || d.estado || 'Programado',
+    'Link Reunión / Notas': d.notas || '',
+    'Ubicación / Sala': ubicacion,
+    'Ruta Google Maps': (!isVirtual && ubicacion) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ubicacion) : '',
+    'Estado Sync Calendar': 'Programado'
+  });
+  return 'Hito ' + nextId + ' agendado en Google Sheets.';
+}
+
+function handleSendEmailProyecto_(d) {
+  if (!d.para) throw new Error('Debe indicar un correo destinatario.');
+  const options = {};
+  if (d.cc) options.cc = d.cc;
+  GmailApp.sendEmail(d.para, d.asunto || 'Seguimiento Outside Co.', d.cuerpo || '', options);
+  handleCreateComunicacion_({
+    fecha: todayIso_(),
+    cliente: d.cliente || '',
+    proyecto: d.proyecto || '',
+    canal: 'Email',
+    participantes: d.para + (d.cc ? ', CC: ' + d.cc : ''),
+    resumen: '[Enviado] ' + (d.asunto || '') + ' — ' + (d.cuerpo || ''),
+    acuerdos: '',
+    proximaAccion: d.proximaAccion || ''
+  });
+  return 'Correo enviado por Gmail y registrado en bitácora.';
+}
+
+function buildFullPayload_() {
+  return {
+    proyectos: readSheetObjects_('proyectos'),
+    clientes: readSheetObjects_('clientes'),
+    comunicaciones: readSheetObjects_('comunicaciones'),
+    entregables: readSheetObjects_('entregables'),
+    calendario: readSheetObjects_('calendario')
+  };
+}
+
+function getOrCreateSheet_(key) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const schema = SHEET_SCHEMAS[key];
+  for (let i = 0; i < schema.aliases.length; i++) {
+    const existing = ss.getSheetByName(schema.aliases[i]);
+    if (existing) {
+      if (existing.getLastRow() === 0) existing.appendRow(schema.headers);
+      return existing;
+    }
+  }
+  const created = ss.insertSheet(schema.name);
+  created.appendRow(schema.headers);
+  return created;
+}
+
+function readSheetObjects_(key) {
+  const sheet = getOrCreateSheet_(key);
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0].map(function (h) { return String(h || '').trim(); });
+  const rows = [];
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    if (!row.some(function (cell) { return cell !== '' && cell !== null && cell !== undefined; })) continue;
+    const obj = {};
+    for (let c = 0; c < headers.length; c++) {
+      if (!headers[c]) continue;
+      const val = row[c];
+      obj[headers[c]] = (val instanceof Date)
+        ? Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd')
+        : val;
+    }
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function getHeaders_(sheet) {
+  const lastCol = Math.max(1, sheet.getLastColumn());
+  return sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+}
+
+function appendRecord_(sheet, recordObj) {
+  let headers = getHeaders_(sheet);
+  const missing = Object.keys(recordObj).filter(function (k) { return headers.indexOf(k) === -1; });
+  if (missing.length) {
+    sheet.getRange(1, headers.length + 1, 1, missing.length).setValues([missing]);
+    headers = headers.concat(missing);
+  }
+  sheet.appendRow(headers.map(function (h) {
+    return Object.prototype.hasOwnProperty.call(recordObj, h) ? recordObj[h] : '';
+  }));
+}
+
+function updateRecordById_(sheet, idHeaderCandidates, idValue, updatesObj) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) throw new Error('No se encontraron registros para actualizar.');
+  let headers = values[0].map(function (h) { return String(h || '').trim(); });
+  let idCol = -1;
+  for (let i = 0; i < idHeaderCandidates.length; i++) {
+    idCol = headers.indexOf(idHeaderCandidates[i]);
+    if (idCol >= 0) break;
+  }
+  if (idCol < 0) throw new Error('No se encontró la columna de ID en ' + sheet.getName());
+  let targetRowIdx = -1;
+  for (let r = 1; r < values.length; r++) {
+    if (String(values[r][idCol]).trim() === String(idValue).trim()) { targetRowIdx = r + 1; break; }
+  }
+  if (targetRowIdx < 0) throw new Error('No se encontró el registro ' + idValue + ' en ' + sheet.getName());
+  const missing = Object.keys(updatesObj).filter(function (k) {
+    return updatesObj[k] !== undefined && headers.indexOf(k) === -1;
+  });
+  if (missing.length) {
+    sheet.getRange(1, headers.length + 1, 1, missing.length).setValues([missing]);
+    headers = headers.concat(missing);
+  }
+  Object.keys(updatesObj).forEach(function (k) {
+    if (updatesObj[k] === undefined) return;
+    const colIdx = headers.indexOf(k);
+    if (colIdx >= 0) sheet.getRange(targetRowIdx, colIdx + 1).setValue(updatesObj[k]);
+  });
+}
+
+function nextPrefixedId_(sheet, idHeaderCandidates, prefix) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return prefix + '-001';
+  const headers = values[0].map(function (h) { return String(h || '').trim(); });
+  let idCol = -1;
+  for (let i = 0; i < idHeaderCandidates.length; i++) {
+    idCol = headers.indexOf(idHeaderCandidates[i]);
+    if (idCol >= 0) break;
+  }
+  if (idCol < 0) return prefix + '-' + String(values.length).padStart(3, '0');
+  let maxNum = 0;
+  const re = new RegExp('^' + prefix + '-(\\\\d+)$', 'i');
+  for (let r = 1; r < values.length; r++) {
+    const match = String(values[r][idCol] || '').trim().match(re);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (n > maxNum) maxNum = n;
+    }
+  }
+  return prefix + '-' + String(maxNum + 1).padStart(3, '0');
+}
+
+function todayIso_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
 
     function openConfigModal() {
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
@@ -1302,21 +1792,37 @@
       document.getElementById('configModal')?.classList.add('hidden');
     }
 
-    function copyAppsScriptCode() {
+    async function copyAppsScriptCode() {
       const ta = document.getElementById('appsScriptCodeSnippet');
       if (!ta) return;
-      ta.select();
-      document.execCommand('copy');
-      showToast('Código copiado al portapapeles.', 'success');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(ta.value);
+        } else {
+          ta.select();
+          document.execCommand('copy');
+        }
+        showToast('Código completo de API_WEBAPP.gs copiado al portapapeles.', 'success');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente; selecciona y copia el código manualmente.', 'warning');
+      }
     }
 
     function saveConfigAndSync() {
-      const url = (document.getElementById('appsScriptUrlInput')?.value || '').trim();
+      const rawUrl = (document.getElementById('appsScriptUrlInput')?.value || '').trim();
+      if (rawUrl && !sanitizeHttpsUrl(rawUrl)) {
+        showToast('La URL del Web App debe comenzar con https://', 'warning');
+        return;
+      }
+      const url = rawUrl ? sanitizeHttpsUrl(rawUrl) : '';
       state.scriptUrl = url;
       localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
       closeConfigModal();
       if (url) syncFromAppsScript(false);
-      else updateSyncBadge();
+      else {
+        state.isLiveData = false;
+        updateSyncBadge();
+      }
     }
 
     function updateSyncBadge() {
@@ -1326,20 +1832,20 @@
       if (state.scriptUrl && state.isLiveData) {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
         if (txt) txt.textContent = 'Apps Script Live';
-        if (mob) { mob.textContent = 'Live'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-400'; }
+        if (mob) { mob.textContent = 'Live'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'; }
       } else {
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
         if (txt) txt.textContent = state.scriptUrl ? 'Conectando...' : 'Demo (Sin URL)';
-        if (mob) { mob.textContent = 'Demo'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-500'; }
+        if (mob) { mob.textContent = 'Demo'; mob.className = 'lg:hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-500'; }
       }
     }
 
     function toDrivePreviewUrl(url) {
-      const s = String(url || '').trim();
-      if (!s) return '';
-      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const safe = sanitizeHttpsUrl(url);
+      if (!safe) return '';
+      const m = safe.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (m && m[1]) return `https://drive.google.com/file/d/${m[1]}/preview`;
-      return s;
+      return safe;
     }
 
     function normalizeLivePayload(raw) {
@@ -1348,13 +1854,15 @@
         let avRaw = parseNumber(pickField(p, ['% Avance', 'Avance', 'avance'], 0));
         const avanceNum = avRaw > 0 && avRaw <= 1 ? Math.round(avRaw * 100) : Math.round(avRaw);
         const estadoRaw = String(pickField(p, ['Estado Solicitud', 'Estado', 'estado'], 'Lead / Descubrimiento')).trim();
-        const isActivo = isProyectoActivo(estadoRaw);
         const facturadoRaw = pickField(p, ['Monto Facturado', 'Facturado', 'facturado'], null);
         const pagadoRaw = pickField(p, ['Monto Pagado', 'Pagado', 'pagado'], null);
-        const facturadoVal = facturadoRaw !== null && facturadoRaw !== '' ? parseCLP(facturadoRaw) : (isActivo ? Math.round(honorariosVal * Math.min(1, (avanceNum / 100) * 0.8)) : 0);
-        const pagadoVal = pagadoRaw !== null && pagadoRaw !== '' ? parseCLP(pagadoRaw) : Math.round(facturadoVal * 0.75);
+        const facturadoVal = facturadoRaw !== null && facturadoRaw !== '' ? parseCLP(facturadoRaw) : 0;
+        const pagadoVal = pagadoRaw !== null && pagadoRaw !== '' ? parseCLP(pagadoRaw) : 0;
         const proxMontoRaw = pickField(p, ['Próximo Pago Estimado', 'Proximo Pago Estimado', 'proximoPagoMonto'], null);
         const proxFechaRaw = String(pickField(p, ['Fecha Próximo Pago', 'Fecha Proximo Pago', 'fechaProximoPago'], '')).slice(0, 10);
+        const defaultCobranza = facturadoVal > pagadoVal
+          ? 'Facturado x Pagar'
+          : (honorariosVal > 0 && pagadoVal >= honorariosVal ? 'Pagado Total' : 'Por Facturar');
 
         return {
           id: String(pickField(p, ['ID Proyecto', 'id'], `PRJ-${idx + 1}`)).trim(),
@@ -1368,16 +1876,16 @@
           honorarios: honorariosVal,
           facturado: facturadoVal,
           pagado: pagadoVal,
-          proximoPagoMonto: proxMontoRaw !== null && proxMontoRaw !== '' ? parseCLP(proxMontoRaw) : Math.max(0, honorariosVal - pagadoVal),
+          proximoPagoMonto: proxMontoRaw !== null && proxMontoRaw !== '' ? parseCLP(proxMontoRaw) : 0,
           fechaProximoPago: proxFechaRaw || String(pickField(p, ['Fecha Entrega Comprometida', 'fechaEntrega'], '')).slice(0, 10),
-          estadoCobranza: String(pickField(p, ['Estado Cobranza', 'estadoCobranza'], facturadoVal > pagadoVal ? 'Facturado x Pagar' : 'Por Facturar')).trim(),
+          estadoCobranza: String(pickField(p, ['Estado Cobranza', 'estadoCobranza'], defaultCobranza)).trim(),
           hitoFacturacion: String(pickField(p, ['Hito Facturación / Glosa', 'hitoFacturacion'], '')).trim(),
           fechaInicio: String(pickField(p, ['Fecha Inicio', 'fechaInicio'], '')).slice(0, 10),
           fechaEntrega: String(pickField(p, ['Fecha Entrega Comprometida', 'fechaEntrega'], '')).slice(0, 10),
           responsable: String(pickField(p, ['Responsable', 'responsable'], 'Christian Díaz (Founder & Principal)')).trim(),
           proximoPaso: String(pickField(p, ['Próximo Paso', 'proximoPaso'], '')).trim(),
           ultimoResumen: String(pickField(p, ['Último Resumen Correo (IA)', 'ultimoResumen'], '')).trim(),
-          driveUrl: String(pickField(p, ['Carpeta Drive Proyecto', 'driveUrl'], '')).trim()
+          driveUrl: sanitizeHttpsUrl(pickField(p, ['Carpeta Drive Proyecto', 'driveUrl'], ''))
         };
       });
 
@@ -1391,7 +1899,7 @@
         email: String(pickField(c, ['Email', 'email'], '')).trim(),
         telefono: String(pickField(c, ['Teléfono', 'telefono'], '')).trim(),
         direccion: String(pickField(c, ['Dirección Casa Matriz / Ubicación', 'direccion'], '')).trim(),
-        mapsUrl: String(pickField(c, ['Enlace Google Maps', 'mapsUrl'], '')).trim(),
+        mapsUrl: sanitizeHttpsUrl(pickField(c, ['Enlace Google Maps', 'mapsUrl'], '')),
         etiquetaGmail: String(pickField(c, ['Etiqueta Gmail', 'etiquetaGmail'], '')).trim(),
         syncContactos: String(pickField(c, ['Sincronización Contactos', 'syncContactos'], 'Pendiente')).trim(),
         sponsor: String(pickField(c, ['Sponsor Ejecutivo', 'sponsor'], '')).trim(),
@@ -1415,7 +1923,7 @@
       }));
 
       const entregables = (raw.entregables || []).map((d, idx) => {
-        const url = String(pickField(d, ['Enlace / Ubicación Drive', 'driveUrl'], '')).trim();
+        const url = sanitizeHttpsUrl(pickField(d, ['Enlace / Ubicación Drive', 'driveUrl'], ''));
         return {
           id: String(pickField(d, ['ID Doc', 'id'], `DOC-${idx + 1}`)).trim(),
           cliente: String(pickField(d, ['Cliente', 'cliente'], '')).trim(),
@@ -1444,11 +1952,23 @@
         estado: String(pickField(ev, ['Estado', 'estado'], 'Programado')).trim(),
         notas: String(pickField(ev, ['Link Reunión / Notas', 'notas'], '')).trim(),
         ubicacion: String(pickField(ev, ['Ubicación / Sala', 'ubicacion'], 'Google Meet')).trim(),
-        mapsUrl: String(pickField(ev, ['Ruta Google Maps', 'mapsUrl'], '')).trim(),
+        mapsUrl: sanitizeHttpsUrl(pickField(ev, ['Ruta Google Maps', 'mapsUrl'], '')),
         syncCalendar: String(pickField(ev, ['Estado Sync Calendar', 'syncCalendar'], 'Programado')).trim()
       }));
 
       return { proyectos, clientes, comunicaciones, entregables, calendario };
+    }
+
+    async function parseAppsScriptJsonResponse(resp) {
+      if (!resp.ok) {
+        throw new Error(`Error HTTP ${resp.status}${resp.statusText ? ` (${resp.statusText})` : ''} al contactar Apps Script.`);
+      }
+      const text = await resp.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('La respuesta de Apps Script no es JSON válido (revisa permisos o URL /exec).');
+      }
     }
 
     async function syncFromAppsScript(silent = false) {
@@ -1461,13 +1981,14 @@
       try {
         const sep = state.scriptUrl.includes('?') ? '&' : '?';
         const resp = await fetch(`${state.scriptUrl}${sep}t=${Date.now()}`);
-        const json = await resp.json();
+        const json = await parseAppsScriptJsonResponse(resp);
         if (json.status === 'error') throw new Error(json.message || 'Error en doGet');
         state.data = normalizeLivePayload(json);
         state.isLiveData = true;
         localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         updateSyncBadge();
         populateClientFilter();
+        populateResponsableFilter();
         renderCurrentView();
         if (!silent) showToast('Datos sincronizados correctamente desde Google Sheets.', 'success');
       } catch (err) {
@@ -1486,13 +2007,14 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, data })
       });
-      const json = await resp.json();
+      const json = await parseAppsScriptJsonResponse(resp);
       if (json.status === 'error') throw new Error(json.message || 'Error en doPost');
       if (Array.isArray(json.proyectos)) {
         state.data = normalizeLivePayload(json);
         state.isLiveData = true;
         localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         populateClientFilter();
+        populateResponsableFilter();
       }
       return { simulated: false, message: json.message || 'Operación completada en Google Sheets.' };
     }
@@ -1506,11 +2028,12 @@
       document.getElementById('viewerDocCliente').textContent = doc.cliente || '—';
       document.getElementById('viewerDocResponsable').textContent = doc.responsable || '—';
       document.getElementById('viewerDocNotas').textContent = doc.notas || '—';
+      const safeExternalUrl = sanitizeHttpsUrl(doc.driveUrl) || 'https://drive.google.com';
       const ext = document.getElementById('viewerExternalLink');
-      if (ext) ext.href = doc.driveUrl || 'https://drive.google.com';
+      if (ext) ext.href = safeExternalUrl;
       const iframe = document.getElementById('drivePreviewIframe');
       const fb = document.getElementById('drivePreviewFallback');
-      const prev = doc.previewUrl || toDrivePreviewUrl(doc.driveUrl);
+      const prev = sanitizeHttpsUrl(doc.previewUrl) || toDrivePreviewUrl(doc.driveUrl);
       if (prev && iframe) {
         iframe.src = prev;
         fb?.classList.add('hidden');
@@ -1535,8 +2058,12 @@
       renderCurrentView();
     }
 
+    function getFilteredProyectosForDashboard() {
+      return state.data.proyectos.filter(p => matchesCommonFilters(p, `${p.id} ${p.cliente} ${p.iniciativa} ${p.linea}`));
+    }
+
     function renderDashboardView() {
-      const proyectos = state.data.proyectos.filter(p => matchesCommonFilters(p, `${p.id} ${p.cliente} ${p.iniciativa} ${p.linea}`));
+      const proyectos = getFilteredProyectosForDashboard();
       const activos = proyectos.filter(p => isProyectoActivo(p.estado));
       const pipeline = proyectos.filter(p => isProyectoPipeline(p.estado));
 
@@ -1556,28 +2083,44 @@
         : 0;
 
       // Relacionamiento CRM
-      const todayMs = Date.now();
-      const clientNames = Array.from(new Set(proyectos.map(p => p.cliente)));
-      const clientTouchStats = clientNames.map(cli => {
-        const coms = state.data.comunicaciones.filter(m => m.cliente.toLowerCase() === cli.toLowerCase());
-        const lastDateStr = coms.map(c => c.fecha).sort().pop();
-        const days = lastDateStr ? Math.max(0, Math.round((todayMs - new Date(lastDateStr).getTime()) / 86400000)) : 30;
-        return { cliente: cli, daysWithoutContact: days, interactions: coms.length };
+      const todayDate = getLocalTodayDate();
+      const projectsByClient = new Map();
+      proyectos.forEach(p => {
+        const key = String(p.cliente || '').trim().toLowerCase();
+        if (!key) return;
+        if (!projectsByClient.has(key)) projectsByClient.set(key, { name: p.cliente, items: [] });
+        projectsByClient.get(key).items.push(p);
       });
-      const avgDaysNoContact = clientTouchStats.length
-        ? Math.round(clientTouchStats.reduce((s, c) => s + c.daysWithoutContact, 0) / clientTouchStats.length)
-        : 0;
+      const clientGroups = Array.from(projectsByClient.values());
+
+      const clientTouchStats = clientGroups.map(group => {
+        const coms = state.data.comunicaciones.filter(m => String(m.cliente || '').trim().toLowerCase() === group.name.trim().toLowerCase());
+        const lastDateStr = coms.map(c => c.fecha).filter(Boolean).sort().pop();
+        const lastDate = parseLocalDate(lastDateStr);
+        const days = lastDate ? Math.max(0, Math.round((todayDate.getTime() - lastDate.getTime()) / 86400000)) : null;
+        return { cliente: group.name, daysWithoutContact: days, interactions: coms.length };
+      });
+      const statsWithContact = clientTouchStats.filter(c => c.daysWithoutContact !== null);
+      const avgDaysNoContactLabel = statsWithContact.length
+        ? `${Math.round(statsWithContact.reduce((s, c) => s + c.daysWithoutContact, 0) / statsWithContact.length)}d`
+        : '—';
       const avgFreq = clientTouchStats.length
         ? (clientTouchStats.reduce((s, c) => s + c.interactions, 0) / clientTouchStats.length).toFixed(1)
         : '0.0';
 
-      // Retención & CLV
+      // Retención & CLV (agrupado por cliente sin depender del orden del arreglo)
       const totalPortfolio = proyectos.reduce((s, p) => s + parseCLP(p.honorarios), 0);
-      const repeatClients = clientNames.filter(cli => proyectos.filter(p => p.cliente === cli).length >= 2).length;
-      const recurrenceRate = clientNames.length ? Math.round((repeatClients / clientNames.length) * 100) : 0;
-      const expansionRevenue = proyectos.slice(1).filter((p, idx) => proyectos.findIndex(x => x.cliente === p.cliente) < idx + 1)
-        .reduce((s, p) => s + parseCLP(p.honorarios), 0);
-      const avgClv = clientNames.length ? Math.round(totalPortfolio / clientNames.length) : 0;
+      const repeatClients = clientGroups.filter(g => g.items.length >= 2).length;
+      const recurrenceRate = clientGroups.length ? Math.round((repeatClients / clientGroups.length) * 100) : 0;
+      const expansionRevenue = clientGroups.reduce((sum, g) => {
+        if (g.items.length < 2) return sum;
+        const chronological = [...g.items].sort((a, b) =>
+          String(a.fechaInicio || '9999-12-31').localeCompare(String(b.fechaInicio || '9999-12-31')) ||
+          String(a.id || '').localeCompare(String(b.id || ''))
+        );
+        return sum + chronological.slice(1).reduce((s, p) => s + parseCLP(p.honorarios), 0);
+      }, 0);
+      const avgClv = clientGroups.length ? Math.round(totalPortfolio / clientGroups.length) : 0;
 
       // Pagos & Cobranza
       const totalFacturado = proyectos.reduce((s, p) => s + parseCLP(p.facturado), 0);
@@ -1585,16 +2128,18 @@
       const porFacturar = Math.max(0, totalPortfolio - totalFacturado);
       const facturadoPorPagar = Math.max(0, totalFacturado - totalPagado);
 
-      // Hitos filtrados por ventana de días
+      // Hitos filtrados por ventana de días (fecha local, excluyendo vencidos en horizontes próximos)
       const allHitos = state.data.calendario
         .filter(ev => matchesCommonFilters(ev, `${ev.cliente} ${ev.proyecto} ${ev.titulo}`))
         .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
       const filteredHitos = allHitos.filter(ev => {
         if (state.dashboardHitosDias === 'all') return true;
-        const diffDays = Math.ceil((new Date(ev.fecha).getTime() - todayMs) / 86400000);
-        if (state.dashboardHitosDias === '7') return diffDays <= 7;
-        if (state.dashboardHitosDias === '15') return diffDays <= 15;
-        if (state.dashboardHitosDias === '30') return diffDays <= 30;
+        const evDate = parseLocalDate(ev.fecha);
+        if (!evDate) return false;
+        const diffDays = Math.round((evDate.getTime() - todayDate.getTime()) / 86400000);
+        if (state.dashboardHitosDias === '7') return diffDays >= 0 && diffDays <= 7;
+        if (state.dashboardHitosDias === '15') return diffDays >= 0 && diffDays <= 15;
+        if (state.dashboardHitosDias === '30') return diffDays >= 0 && diffDays <= 30;
         if (state.dashboardHitosDias === '30+') return diffDays > 30;
         return true;
       });
@@ -1604,23 +2149,23 @@
           <!-- 1 & 2. Comerciales + Ejecución -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-slate-400">Valor Total Pipeline</div>
-              <div class="text-xl font-extrabold mt-1 text-indigo-400">${formatCLP(totalPipeline)}</div>
+              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Valor Total Pipeline</div>
+              <div class="text-xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">${formatCLP(totalPipeline)}</div>
               <div class="text-[11px] text-slate-500 mt-1">${pipeline.length} oportunidades abiertas</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-slate-400">Pipeline Ponderado (Forecast)</div>
-              <div class="text-xl font-extrabold mt-1 text-violet-400">${formatCLP(weightedPipeline)}</div>
+              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Pipeline Ponderado (Forecast)</div>
+              <div class="text-xl font-extrabold mt-1 text-violet-600 dark:text-violet-400">${formatCLP(weightedPipeline)}</div>
               <div class="text-[11px] text-slate-500 mt-1">Ajustado por probabilidad de etapa</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-slate-400">Backlog / Cartera Ejecución</div>
-              <div class="text-xl font-extrabold mt-1 text-emerald-400">${formatCLP(backlogTotal)}</div>
+              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Backlog / Cartera Ejecución</div>
+              <div class="text-xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">${formatCLP(backlogTotal)}</div>
               <div class="text-[11px] text-slate-500 mt-1">${activos.length} proyectos activos</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 flex items-center justify-between gap-3">
               <div>
-                <div class="text-[11px] font-semibold uppercase text-slate-400">Avance Ponderado</div>
+                <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Avance Ponderado</div>
                 <div class="text-2xl font-extrabold mt-1">${avancePonderado}%</div>
                 <div class="text-[11px] text-slate-500 mt-1">Ponderado por honorarios</div>
               </div>
@@ -1633,12 +2178,12 @@
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-[10px] font-bold uppercase text-indigo-400">Relacionamiento &amp; Engagement</span>
+                  <span class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Relacionamiento &amp; Engagement</span>
                   <h3 class="text-sm font-bold">Días sin Contacto &amp; Frecuencia por Cuenta</h3>
                 </div>
-                <div class="text-right text-[11px] text-slate-400">
-                  <div>Prom. sin contacto: <strong class="text-amber-400">${avgDaysNoContact}d</strong></div>
-                  <div>Interacciones/cta: <strong class="text-indigo-400">${avgFreq}</strong></div>
+                <div class="text-right text-[11px] text-slate-500 dark:text-slate-400">
+                  <div>Prom. sin contacto: <strong class="text-amber-600 dark:text-amber-400">${avgDaysNoContactLabel}</strong></div>
+                  <div>Interacciones/cta: <strong class="text-indigo-600 dark:text-indigo-400">${avgFreq}</strong></div>
                 </div>
               </div>
               <div id="chartEngagementD3" class="w-full"></div>
@@ -1646,29 +2191,29 @@
 
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col justify-between gap-4">
               <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-400">Retención, Expansión &amp; Valor</span>
+                <span class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Retención, Expansión &amp; Valor</span>
                 <h3 class="text-sm font-bold">Recurrencia, Upsell y CLV Promedio</h3>
               </div>
               <div class="grid grid-cols-3 gap-3 text-xs">
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70">
-                  <div class="text-[10px] text-slate-400 uppercase">Recurrencia</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase">Recurrencia</div>
                   <div class="text-lg font-extrabold mt-1">${recurrenceRate}%</div>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70">
-                  <div class="text-[10px] text-slate-400 uppercase">Expansión</div>
-                  <div class="text-sm font-extrabold mt-1 text-emerald-400">${formatCLP(expansionRevenue)}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase">Expansión</div>
+                  <div class="text-sm font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">${formatCLP(expansionRevenue)}</div>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70">
-                  <div class="text-[10px] text-slate-400 uppercase">CLV Promedio</div>
-                  <div class="text-sm font-extrabold mt-1 text-indigo-400">${formatCLP(avgClv)}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase">CLV Promedio</div>
+                  <div class="text-sm font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">${formatCLP(avgClv)}</div>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 text-xs">
                 <div>
-                  <div class="font-semibold">Cartera por Facturar: <span class="text-amber-400">${formatCLP(porFacturar)}</span></div>
-                  <div class="font-semibold mt-0.5">Facturado por Pagar: <span class="text-rose-400">${formatCLP(facturadoPorPagar)}</span></div>
+                  <div class="font-semibold">Cartera por Facturar: <span class="text-amber-600 dark:text-amber-400">${formatCLP(porFacturar)}</span></div>
+                  <div class="font-semibold mt-0.5">Facturado por Pagar: <span class="text-rose-600 dark:text-rose-400">${formatCLP(facturadoPorPagar)}</span></div>
                 </div>
-                <button type="button" onclick="navigateTo('finanzas')" class="px-3 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-400 hover:bg-indigo-600/25 font-semibold">Ver Flujo Caja →</button>
+                <button type="button" data-action="navigate" data-view="finanzas" class="px-3 py-1.5 rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold">Ver Flujo Caja →</button>
               </div>
             </div>
           </div>
@@ -1697,7 +2242,7 @@
                   { id: '30', lbl: 'Próx. 30 días' },
                   { id: '30+', lbl: '+30 días' }
                 ].map(opt => `
-                  <button type="button" onclick="setDashboardHitosDias('${opt.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.dashboardHitosDias === opt.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-500'}">${opt.lbl}</button>
+                  <button type="button" data-action="set-dashboard-hitos-dias" data-value="${escapeHtml(opt.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.dashboardHitosDias === opt.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400'}">${opt.lbl}</button>
                 `).join('')}
               </div>
             </div>
@@ -1705,13 +2250,13 @@
               ${filteredHitos.slice(0, 6).map(ev => `
                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
                   <div class="flex items-center justify-between">
-                    <span class="font-mono font-bold text-indigo-400">${escapeHtml(ev.fecha)}</span>
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(ev.fecha)}</span>
                     ${badgeEstado(ev.estado)}
                   </div>
                   <div class="font-bold truncate">${escapeHtml(ev.titulo)}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(ev.cliente)} · ${escapeHtml(ev.ubicacion)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(ev.cliente)} · ${escapeHtml(ev.ubicacion)}</div>
                 </div>
-              `).join('') || '<div class="col-span-full py-4 text-center text-xs text-slate-400">Sin hitos programados para este horizonte.</div>'}
+              `).join('') || '<div class="col-span-full py-4 text-center text-xs text-slate-500 dark:text-slate-400">Sin hitos programados para este horizonte.</div>'}
             </div>
           </div>
         </div>
@@ -1722,18 +2267,24 @@
       const el = document.getElementById(containerId);
       if (!el || typeof d3 === 'undefined') return;
       el.innerHTML = '';
+      const isDark = document.documentElement.classList.contains('dark');
+      const trackColor = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)';
       const size = 64;
       const r = 26;
       const svg = d3.select(el).append('svg').attr('width', size).attr('height', size).append('g').attr('transform', `translate(${size / 2},${size / 2})`);
       const arc = d3.arc().innerRadius(18).outerRadius(r);
       const pie = d3.pie().value(d => d).sort(null);
       const vals = [Math.max(0, Math.min(100, pct)), Math.max(0, 100 - pct)];
-      svg.selectAll('path').data(pie(vals)).enter().append('path').attr('d', arc).attr('fill', (_, i) => i === 0 ? color : 'rgba(148,163,184,0.2)');
+      svg.selectAll('path').data(pie(vals)).enter().append('path').attr('d', arc).attr('fill', (_, i) => i === 0 ? color : trackColor);
     }
 
     function renderDashboardCharts() {
       if (typeof d3 === 'undefined') return;
-      const proyectos = state.data.proyectos.filter(p => matchesCommonFilters(p, `${p.id} ${p.cliente} ${p.iniciativa}`));
+      const isDark = document.documentElement.classList.contains('dark');
+      const labelColor = isDark ? '#94a3b8' : '#475569';
+      const valueColor = isDark ? '#cbd5e1' : '#1e293b';
+
+      const proyectos = getFilteredProyectosForDashboard();
       const activos = proyectos.filter(p => isProyectoActivo(p.estado));
       const backlogTotal = activos.reduce((s, p) => s + parseCLP(p.honorarios), 0);
       const avancePonderado = backlogTotal > 0 ? Math.round(activos.reduce((s, p) => s + parseCLP(p.honorarios) * (p.avance || 0), 0) / backlogTotal) : 0;
@@ -1745,7 +2296,7 @@
         engEl.innerHTML = '';
         const clientNames = Array.from(new Set(proyectos.map(p => p.cliente))).slice(0, 6);
         const rows = clientNames.map(cli => {
-          const coms = state.data.comunicaciones.filter(m => m.cliente.toLowerCase() === cli.toLowerCase());
+          const coms = state.data.comunicaciones.filter(m => String(m.cliente || '').toLowerCase() === cli.toLowerCase());
           return { cliente: cli, count: coms.length };
         });
         if (rows.length) {
@@ -1756,10 +2307,12 @@
           const x = d3.scaleLinear().domain([0, maxC]).range([0, w - 165]);
           rows.forEach((r, idx) => {
             const y = idx * 26 + 6;
-            svg.append('text').attr('x', 0).attr('y', y + 12).attr('fill', '#94a3b8').style('font-size', '11px').text(r.cliente.slice(0, 18));
+            svg.append('text').attr('x', 0).attr('y', y + 12).attr('fill', labelColor).style('font-size', '11px').text(r.cliente.slice(0, 18));
             svg.append('rect').attr('x', 125).attr('y', y + 2).attr('width', Math.max(6, x(r.count))).attr('height', 12).attr('rx', 6).attr('fill', '#6366f1');
-            svg.append('text').attr('x', 132 + Math.max(6, x(r.count))).attr('y', y + 12).attr('fill', '#cbd5e1').style('font-size', '10px').style('font-weight', '700').text(`${r.count} int.`);
+            svg.append('text').attr('x', 132 + Math.max(6, x(r.count))).attr('y', y + 12).attr('fill', valueColor).style('font-size', '10px').style('font-weight', '700').text(`${r.count} int.`);
           });
+        } else {
+          engEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-500 dark:text-slate-400">Sin cuentas para los filtros actuales.</div>';
         }
       }
 
@@ -1779,8 +2332,8 @@
         const y = d3.scaleLinear().domain([0, maxV * 1.15]).range([h - 28, 16]);
         stages.forEach(s => {
           svg.append('rect').attr('x', x(s.stage)).attr('y', y(s.total)).attr('width', x.bandwidth()).attr('height', Math.max(3, (h - 28) - y(s.total))).attr('rx', 6).attr('fill', '#8b5cf6');
-          svg.append('text').attr('x', x(s.stage) + x.bandwidth() / 2).attr('y', h - 10).attr('text-anchor', 'middle').attr('fill', '#94a3b8').style('font-size', '11px').text(s.stage);
-          svg.append('text').attr('x', x(s.stage) + x.bandwidth() / 2).attr('y', y(s.total) - 5).attr('text-anchor', 'middle').attr('fill', '#cbd5e1').style('font-size', '10px').style('font-weight', '700').text(`$${(s.total / 1000000).toFixed(1)}M`);
+          svg.append('text').attr('x', x(s.stage) + x.bandwidth() / 2).attr('y', h - 10).attr('text-anchor', 'middle').attr('fill', labelColor).style('font-size', '11px').text(s.stage);
+          svg.append('text').attr('x', x(s.stage) + x.bandwidth() / 2).attr('y', y(s.total) - 5).attr('text-anchor', 'middle').attr('fill', valueColor).style('font-size', '10px').style('font-weight', '700').text(`$${(s.total / 1000000).toFixed(1)}M`);
         });
       }
 
@@ -1800,7 +2353,7 @@
             <span class="inline-flex items-center gap-2 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>${escapeHtml(k)}</span>
             <strong class="shrink-0">${formatCLP(v)}</strong>
           </div>
-        `).join('') || '<div class="text-slate-400">Sin datos de líneas de servicio.</div>'}</div>`;
+        `).join('') || '<div class="text-slate-500 dark:text-slate-400">Sin datos de líneas de servicio.</div>'}</div>`;
       }
     }
 
@@ -1819,14 +2372,14 @@
           <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-bold">Portafolio de Proyectos &amp; Solicitudes (${list.length})</h2>
-              <p class="text-[11px] text-slate-400">Gestión de iniciativas bajo Framework Outside · Conocer, Diseñar, Activar y Medir</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Gestión de iniciativas bajo Framework Outside · Conocer, Diseñar, Activar y Medir</p>
             </div>
             <div class="flex items-center gap-2">
               <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1">
-                <button type="button" onclick="setProyectosViewMode('table')" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.proyectosViewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-400'}">Tabla</button>
-                <button type="button" onclick="setProyectosViewMode('kanban')" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.proyectosViewMode === 'kanban' ? 'bg-indigo-600 text-white' : 'text-slate-400'}">Kanban</button>
+                <button type="button" data-action="set-proyectos-mode" data-mode="table" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.proyectosViewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Tabla</button>
+                <button type="button" data-action="set-proyectos-mode" data-mode="kanban" class="px-3 py-1 rounded-lg text-xs font-semibold ${state.proyectosViewMode === 'kanban' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Kanban</button>
               </div>
-              <button type="button" onclick="openCreateProyectoModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Nuevo Proyecto</button>
+              <button type="button" data-action="open-create-proyecto" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Nuevo Proyecto</button>
             </div>
           </div>
 
@@ -1837,20 +2390,20 @@
                 return `
                   <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold text-indigo-400">${etapa}</span>
+                      <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${etapa}</span>
                       <span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800 font-bold">${cols.length}</span>
                     </div>
                     <div class="space-y-2.5">
                       ${cols.map(p => `
-                        <div onclick="openProyectoDrawer('${escapeHtml(p.id)}')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800/70 hover:border-indigo-500/50 cursor-pointer space-y-1.5 text-xs">
+                        <div data-action="open-proyecto-drawer" data-id="${escapeHtml(p.id)}" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200/70 dark:border-slate-800/70 hover:border-indigo-500/50 cursor-pointer space-y-1.5 text-xs">
                           <div class="flex items-center justify-between">
-                            <span class="font-mono font-bold text-indigo-400">${escapeHtml(p.id)}</span>
+                            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(p.id)}</span>
                             ${badgeEstado(p.estado)}
                           </div>
                           <div class="font-bold">${escapeHtml(p.cliente)}</div>
-                          <div class="text-[11px] text-slate-400 line-clamp-2">${escapeHtml(p.iniciativa)}</div>
+                          <div class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(p.iniciativa)}</div>
                           <div class="flex items-center justify-between pt-1 text-[11px]">
-                            <span class="font-bold text-emerald-400">${formatCLP(p.honorarios)}</span>
+                            <span class="font-bold text-emerald-600 dark:text-emerald-400">${formatCLP(p.honorarios)}</span>
                             <span>${p.avance}%</span>
                           </div>
                         </div>
@@ -1864,7 +2417,7 @@
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
+                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
                     <th class="py-3 px-4">Proyecto / Cliente</th>
                     <th class="py-3 px-4">Etapa</th>
                     <th class="py-3 px-4">Estado</th>
@@ -1877,20 +2430,20 @@
                   ${list.map(p => `
                     <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
                       <td class="py-3.5 px-4">
-                        <div class="font-bold"><span class="font-mono text-indigo-400">${escapeHtml(p.id)}</span> · ${escapeHtml(p.cliente)}</div>
-                        <div class="text-[11px] text-slate-400">${escapeHtml(p.iniciativa)}</div>
+                        <div class="font-bold"><span class="font-mono text-indigo-600 dark:text-indigo-400">${escapeHtml(p.id)}</span> · ${escapeHtml(p.cliente)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(p.iniciativa)}</div>
                       </td>
                       <td class="py-3.5 px-4 text-[11px]">${escapeHtml(p.etapa)}</td>
                       <td class="py-3.5 px-4">${badgeEstado(p.estado)}</td>
                       <td class="py-3.5 px-4 font-bold">${p.avance}%</td>
-                      <td class="py-3.5 px-4 font-bold text-emerald-400">${formatCLP(p.honorarios)}</td>
+                      <td class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">${formatCLP(p.honorarios)}</td>
                       <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-                        <button type="button" onclick="openSendEmailModal('${escapeHtml(p.cliente)}','${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600/20" title="Enviar Mail">✉️</button>
-                        <button type="button" onclick="openSendWhatsAppModal('${escapeHtml(p.cliente)}','${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600/20" title="WhatsApp">💬</button>
-                        <button type="button" onclick="openProyectoDrawer('${escapeHtml(p.id)}')" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Gestionar</button>
+                        <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600/20" title="Enviar Mail">✉️</button>
+                        <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600/20" title="WhatsApp">💬</button>
+                        <button type="button" data-action="open-proyecto-drawer" data-id="${escapeHtml(p.id)}" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Gestionar</button>
                       </td>
                     </tr>
-                  `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay proyectos para los filtros actuales.</td></tr>'}
+                  `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-500 dark:text-slate-400">No hay proyectos para los filtros actuales.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -1904,6 +2457,7 @@
 
     async function submitCreateProyecto(event) {
       event.preventDefault();
+      const rawDriveUrl = document.getElementById('newProyDriveUrl').value.trim();
       const payload = {
         cliente: document.getElementById('newProyCliente').value.trim(),
         iniciativa: document.getElementById('newProyIniciativa').value.trim(),
@@ -1915,18 +2469,18 @@
         fechaEntrega: document.getElementById('newProyFechaEntrega').value,
         prioridad: document.getElementById('newProyPrioridad').value,
         responsable: document.getElementById('newProyResponsable').value,
-        driveUrl: document.getElementById('newProyDriveUrl').value.trim(),
+        driveUrl: rawDriveUrl ? sanitizeHttpsUrl(rawDriveUrl) : '',
         proximoPaso: document.getElementById('newProyProximoPaso').value.trim()
       };
       try {
         const res = await postToAppsScript('createProyecto', payload);
         if (res.simulated) {
           state.data.proyectos.unshift({
-            id: `PRJ-${String(state.data.proyectos.length + 1).padStart(3, '0')}`,
+            id: generateNextId(state.data.proyectos, 'PRJ'),
             ...payload,
             facturado: 0,
             pagado: 0,
-            proximoPagoMonto: Math.round(payload.honorarios * 0.3),
+            proximoPagoMonto: 0,
             fechaProximoPago: payload.fechaEntrega,
             estadoCobranza: 'Por Facturar',
             hitoFacturacion: '',
@@ -1935,6 +2489,7 @@
           });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
           populateClientFilter();
+          populateResponsableFilter();
         }
         closeCreateProyectoModal();
         event.target.reset();
@@ -1956,7 +2511,7 @@
       const coms = state.data.comunicaciones.filter(m => (m.proyecto && m.proyecto.includes(p.id)) || m.cliente === p.cliente);
 
       document.getElementById('proyectoDrawerBody').innerHTML = `
-        <form onsubmit="submitUpdateProyecto(event, '${escapeHtml(p.id)}')" class="space-y-3 text-xs">
+        <form id="updateProyectoForm" data-proy-id="${escapeHtml(p.id)}" onsubmit="submitUpdateProyecto(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Estado</label>
@@ -1975,21 +2530,21 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Guardar Cambios</button>
-            <button type="button" onclick="openSendEmailModal('${escapeHtml(p.cliente)}','${escapeHtml(p.id)}')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">✉️ Enviar Mail</button>
-            <button type="button" onclick="openSendWhatsAppModal('${escapeHtml(p.cliente)}','${escapeHtml(p.id)}')" class="px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-400 font-semibold">💬 WhatsApp</button>
+            <button type="button" data-action="send-email" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">✉️ Enviar Mail</button>
+            <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(p.cliente)}" data-proy-id="${escapeHtml(p.id)}" class="px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 font-semibold">💬 WhatsApp</button>
           </div>
         </form>
 
-        ${p.ultimoResumen ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800/70 text-xs space-y-1"><div class="text-[10px] font-bold uppercase text-indigo-400">Último Resumen Correo (IA)</div><p class="text-slate-300 leading-relaxed">${escapeHtml(p.ultimoResumen)}</p></div>` : ''}
+        ${p.ultimoResumen ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800/70 text-xs space-y-1"><div class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Último Resumen Correo (IA)</div><p class="text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(p.ultimoResumen)}</p></div>` : ''}
 
         <div class="space-y-2 text-xs">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Entregables Asociados (${docs.length})</div>
-          ${docs.map(d => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60"><span class="font-semibold truncate">${escapeHtml(d.titulo)}</span><button type="button" onclick="openDriveViewer('${escapeHtml(d.id)}')" class="text-indigo-400 font-semibold shrink-0">Abrir Visor</button></div>`).join('') || '<div class="text-slate-500">Sin entregables</div>'}
+          <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Entregables Asociados (${docs.length})</div>
+          ${docs.map(d => `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60"><span class="font-semibold truncate">${escapeHtml(d.titulo)}</span><button type="button" data-action="open-drive-viewer" data-id="${escapeHtml(d.id)}" class="text-indigo-600 dark:text-indigo-400 font-semibold shrink-0">Abrir Visor</button></div>`).join('') || '<div class="text-slate-500">Sin entregables</div>'}
         </div>
 
         <div class="space-y-2 text-xs">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Bitácora Reciente (${coms.length})</div>
-          ${coms.slice(0, 6).map(m => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 space-y-1"><div class="flex justify-between text-[10px] text-slate-400"><span>${escapeHtml(m.canal)}</span><span>${escapeHtml(m.fecha)}</span></div><p class="text-slate-200">${escapeHtml(m.resumen)}</p></div>`).join('') || '<div class="text-slate-500">Sin comunicaciones</div>'}
+          <div class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">Bitácora Reciente (${coms.length})</div>
+          ${coms.slice(0, 6).map(m => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 space-y-1"><div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400"><span>${escapeHtml(m.canal)}</span><span>${escapeHtml(m.fecha)}</span></div><p class="text-slate-700 dark:text-slate-200">${escapeHtml(m.resumen)}</p></div>`).join('') || '<div class="text-slate-500">Sin comunicaciones</div>'}
         </div>
       `;
       document.getElementById('proyectoDrawer')?.classList.remove('hidden');
@@ -1997,8 +2552,10 @@
 
     function closeProyectoDrawer() { document.getElementById('proyectoDrawer')?.classList.add('hidden'); }
 
-    async function submitUpdateProyecto(event, proyId) {
+    async function submitUpdateProyecto(event) {
       event.preventDefault();
+      const proyId = event.currentTarget?.dataset?.proyId || document.getElementById('updateProyectoForm')?.dataset?.proyId;
+      if (!proyId) return;
       const payload = {
         id: proyId,
         estado: document.getElementById('updProyEstado').value,
@@ -2030,9 +2587,9 @@
           <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-bold">Clientes &amp; Contactos (${list.length})</h2>
-              <p class="text-[11px] text-slate-400">Directorio CRM sincronizado con Google Contacts, etiquetas Gmail y mensajería directa</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Directorio CRM sincronizado con Google Contacts, etiquetas Gmail y mensajería directa</p>
             </div>
-            <button type="button" onclick="openCreateClienteModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Nuevo Cliente / Contacto</button>
+            <button type="button" data-action="open-create-cliente" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Nuevo Cliente / Contacto</button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -2040,27 +2597,27 @@
               <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col justify-between gap-3 text-xs">
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono font-bold text-indigo-400">${escapeHtml(c.id)} · ${escapeHtml(c.tipoRelacion)}</span>
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(c.id)} · ${escapeHtml(c.tipoRelacion)}</span>
                     ${badgeEstado(c.estadoCuenta)}
                   </div>
                   <h3 class="text-base font-extrabold">${escapeHtml(c.empresa)}</h3>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(c.industria)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(c.industria)}</div>
                   <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 space-y-1">
                     <div class="font-bold text-sm">${escapeHtml(c.contacto)}</div>
-                    <div class="text-[11px] text-slate-400">${escapeHtml(c.cargo || 'Contacto Principal')}</div>
-                    ${c.email ? `<div class="text-sky-400 truncate">✉️ ${escapeHtml(c.email)}</div>` : ''}
-                    ${c.telefono ? `<div class="text-emerald-400">💬 ${escapeHtml(c.telefono)}</div>` : ''}
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(c.cargo || 'Contacto Principal')}</div>
+                    ${c.email ? `<div class="text-sky-600 dark:text-sky-400 truncate">✉️ ${escapeHtml(c.email)}</div>` : ''}
+                    ${c.telefono ? `<div class="text-emerald-600 dark:text-emerald-400">💬 ${escapeHtml(c.telefono)}</div>` : ''}
                   </div>
                 </div>
                 <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-1.5 flex-wrap">
-                  <button type="button" onclick="openEditClienteModal('${escapeHtml(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
+                  <button type="button" data-action="edit-cliente" data-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openSendEmailModal('${escapeHtml(c.empresa)}','','${escapeHtml(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/15 text-indigo-400 hover:bg-indigo-600/25 font-semibold">✉️ Mail</button>
-                    <button type="button" onclick="openSendWhatsAppModal('${escapeHtml(c.empresa)}','','${escapeHtml(c.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-400 hover:bg-emerald-600/25 font-semibold">💬 WA</button>
+                    <button type="button" data-action="send-email" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/25 font-semibold">✉️ Mail</button>
+                    <button type="button" data-action="send-whatsapp" data-cliente="${escapeHtml(c.empresa)}" data-cliente-id="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/25 font-semibold">💬 WA</button>
                   </div>
                 </div>
               </div>
-            `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-400">No hay contactos para los filtros actuales.</div>'}
+            `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-500 dark:text-slate-400">No hay contactos para los filtros actuales.</div>'}
           </div>
         </div>
       `;
@@ -2088,9 +2645,15 @@
       try {
         const res = await postToAppsScript('createCliente', payload);
         if (res.simulated) {
-          state.data.clientes.unshift({ id: `CLI-${String(state.data.clientes.length + 1).padStart(3, '0')}`, ...payload, etiquetaGmail: `Outside/${payload.empresa}`, syncContactos: 'Pendiente' });
+          state.data.clientes.unshift({
+            id: generateNextId(state.data.clientes, 'CLI'),
+            ...payload,
+            etiquetaGmail: `Outside/${payload.empresa}`,
+            syncContactos: 'Pendiente'
+          });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
           populateClientFilter();
+          populateResponsableFilter();
         }
         closeCreateClienteModal();
         event.target.reset();
@@ -2115,6 +2678,20 @@
       document.getElementById('editCliEmail').value = c.email || '';
       document.getElementById('editCliTelefono').value = c.telefono || '';
       document.getElementById('editCliSponsor').value = c.sponsor || '';
+      const respSel = document.getElementById('editCliResponsable');
+      if (respSel) {
+        const respVal = c.responsable || 'Christian Díaz';
+        const matchOpt = Array.from(respSel.options).find(o => o.value.toLowerCase() === respVal.toLowerCase() || respVal.toLowerCase().includes(o.value.toLowerCase()));
+        if (matchOpt) {
+          respSel.value = matchOpt.value;
+        } else {
+          const opt = document.createElement('option');
+          opt.value = respVal;
+          opt.textContent = respVal;
+          respSel.appendChild(opt);
+          respSel.value = respVal;
+        }
+      }
       document.getElementById('editCliDireccion').value = c.direccion || '';
       document.getElementById('editCliNotas').value = c.notas || '';
       document.getElementById('editClienteModal')?.classList.remove('hidden');
@@ -2136,6 +2713,7 @@
         email: document.getElementById('editCliEmail').value.trim(),
         telefono: document.getElementById('editCliTelefono').value.trim(),
         sponsor: document.getElementById('editCliSponsor').value.trim(),
+        responsable: document.getElementById('editCliResponsable')?.value || '',
         direccion: document.getElementById('editCliDireccion').value.trim(),
         notas: document.getElementById('editCliNotas').value.trim()
       };
@@ -2145,6 +2723,8 @@
           const target = state.data.clientes.find(x => x.id === id);
           if (target) Object.assign(target, payload);
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
+          populateClientFilter();
+          populateResponsableFilter();
         }
         closeEditClienteModal();
         renderCurrentView();
@@ -2197,7 +2777,7 @@
         const res = await postToAppsScript('sendEmailProyecto', payload);
         if (res.simulated) {
           state.data.comunicaciones.unshift({
-            id: `COM-${String(state.data.comunicaciones.length + 1).padStart(3, '0')}`,
+            id: generateNextId(state.data.comunicaciones, 'COM'),
             fecha: new Date().toISOString().slice(0, 10),
             cliente: payload.cliente,
             proyecto: payload.proyecto,
@@ -2271,7 +2851,12 @@
       try {
         const res = await postToAppsScript('createComunicacion', payload);
         if (res.simulated) {
-          state.data.comunicaciones.unshift({ id: `COM-${String(state.data.comunicaciones.length + 1).padStart(3, '0')}`, ...payload, responsable: 'Christian Díaz (Founder & Principal)', fechaLimite: '' });
+          state.data.comunicaciones.unshift({
+            id: generateNextId(state.data.comunicaciones, 'COM'),
+            ...payload,
+            responsable: 'Christian Díaz (Founder & Principal)',
+            fechaLimite: ''
+          });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         }
         closeSendWhatsAppModal();
@@ -2330,14 +2915,14 @@
             <div class="space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${canales.map(c => `
-                  <button type="button" onclick="setComunicacionesCanalFilter('${escapeHtml(c)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.comunicacionesCanalFilter === c ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
+                  <button type="button" data-action="filter-com-canal" data-value="${escapeHtml(c)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.comunicacionesCanalFilter === c ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
                     ${c || 'Todos los canales'} (${c ? base.filter(x => x.canal.toLowerCase().includes(c.toLowerCase())).length : base.length})
                   </button>
                 `).join('')}
               </div>
-              <p class="text-[11px] text-slate-400">Pasa el cursor sobre cualquier tarjeta para ver el detalle completo del hilo. Los registros <strong class="text-slate-300">Email (Radar Auto)</strong> corresponden al escaneo automático de Gmail.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Pasa el cursor sobre cualquier tarjeta para ver el detalle completo del hilo. Los registros <strong class="text-slate-700 dark:text-slate-300">Email (Radar Auto)</strong> corresponden al escaneo automático de Gmail.</p>
             </div>
-            <button type="button" onclick="openCreateComModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">+ Registrar Bitácora</button>
+            <button type="button" data-action="open-create-com" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">+ Registrar Bitácora</button>
           </div>
 
           <div class="space-y-3">
@@ -2345,24 +2930,24 @@
               const isRadar = String(m.canal).toLowerCase().includes('radar');
               const isSent = String(m.resumen).startsWith('[Enviado]');
               return `
-                <div onmousemove="showComHoverTooltip(event, '${escapeHtml(m.id)}')" onmouseleave="hideChartTooltip()" class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-500/50 p-4 space-y-2 text-xs transition cursor-pointer">
+                <div data-com-tooltip-id="${escapeHtml(m.id)}" class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-500/50 p-4 space-y-2 text-xs transition cursor-pointer">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-mono font-bold text-indigo-400">${escapeHtml(m.id)}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isRadar ? 'bg-amber-500/15 text-amber-400' : isSent ? 'bg-emerald-500/15 text-emerald-400' : 'bg-indigo-500/15 text-indigo-400'}">${escapeHtml(m.canal)}</span>
+                      <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(m.id)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isRadar ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : isSent ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'}">${escapeHtml(m.canal)}</span>
                       <span class="font-bold">${escapeHtml(m.cliente)}</span>
-                      ${m.proyecto ? `<span class="text-slate-400">· ${escapeHtml(m.proyecto)}</span>` : ''}
+                      ${m.proyecto ? `<span class="text-slate-500 dark:text-slate-400">· ${escapeHtml(m.proyecto)}</span>` : ''}
                     </div>
-                    <span class="font-mono text-slate-400">${escapeHtml(m.fecha)}</span>
+                    <span class="font-mono text-slate-500 dark:text-slate-400">${escapeHtml(m.fecha)}</span>
                   </div>
                   <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(m.resumen)}</p>
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 text-[11px] text-slate-400">
-                    <span>Participantes: <strong class="text-slate-300">${escapeHtml(m.participantes || '—')}</strong></span>
-                    ${m.proximaAccion ? `<span>Próxima acción: <strong class="text-emerald-500">${escapeHtml(m.proximaAccion)}</strong></span>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Participantes: <strong class="text-slate-700 dark:text-slate-300">${escapeHtml(m.participantes || '—')}</strong></span>
+                    ${m.proximaAccion ? `<span>Próxima acción: <strong class="text-emerald-600 dark:text-emerald-500">${escapeHtml(m.proximaAccion)}</strong></span>` : ''}
                   </div>
                 </div>
               `;
-            }).join('') || '<div class="rounded-2xl bg-white dark:bg-[#111625] p-8 text-center text-xs text-slate-400">No hay registros en bitácora.</div>'}
+            }).join('') || '<div class="rounded-2xl bg-white dark:bg-[#111625] p-8 text-center text-xs text-slate-500 dark:text-slate-400">No hay registros en bitácora.</div>'}
           </div>
         </div>
       `;
@@ -2389,7 +2974,12 @@
       try {
         const res = await postToAppsScript('createComunicacion', payload);
         if (res.simulated) {
-          state.data.comunicaciones.unshift({ id: `COM-${String(state.data.comunicaciones.length + 1).padStart(3, '0')}`, ...payload, responsable: 'Christian Díaz (Founder & Principal)', fechaLimite: '' });
+          state.data.comunicaciones.unshift({
+            id: generateNextId(state.data.comunicaciones, 'COM'),
+            ...payload,
+            responsable: 'Christian Díaz (Founder & Principal)',
+            fechaLimite: ''
+          });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         }
         closeCreateComModal();
@@ -2419,12 +3009,12 @@
           <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 flex-wrap">
               ${estados.map(st => `
-                <button type="button" onclick="setEntregablesEstadoFilter('${escapeHtml(st)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.entregablesEstadoFilter === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
+                <button type="button" data-action="filter-doc-estado" data-value="${escapeHtml(st)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.entregablesEstadoFilter === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
                   ${st || 'Todos los estados'} (${st ? base.filter(x => x.estado.toLowerCase() === st.toLowerCase()).length : base.length})
                 </button>
               `).join('')}
             </div>
-            <button type="button" onclick="openCreateDocModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">+ Vincular Entregable</button>
+            <button type="button" data-action="open-create-doc" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">+ Vincular Entregable</button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -2432,23 +3022,23 @@
               <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col justify-between gap-3 text-xs">
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono font-bold text-indigo-400">${escapeHtml(d.id)} · ${escapeHtml(d.version)}</span>
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(d.id)} · ${escapeHtml(d.version)}</span>
                     ${badgeEstado(d.estado)}
                   </div>
-                  <div class="text-[11px] font-semibold text-indigo-400">${escapeHtml(d.categoria)}</div>
+                  <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(d.categoria)}</div>
                   <h3 class="text-sm font-bold">${escapeHtml(d.titulo)}</h3>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(d.cliente)} · ${escapeHtml(d.proyecto)}</div>
-                  ${d.notas ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">${escapeHtml(d.notas)}</p>` : ''}
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(d.cliente)} · ${escapeHtml(d.proyecto)}</div>
+                  ${d.notas ? `<p class="text-[11px] text-slate-600 dark:text-slate-400 pt-1">${escapeHtml(d.notas)}</p>` : ''}
                 </div>
                 <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2">
-                  <span class="text-[11px] text-slate-400">${escapeHtml(d.fecha)}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(d.fecha)}</span>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openEditDocModal('${escapeHtml(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
-                    <button type="button" onclick="openDriveViewer('${escapeHtml(d.id)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Abrir Visor Drive</button>
+                    <button type="button" data-action="edit-doc" data-id="${escapeHtml(d.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">✏️ Editar</button>
+                    <button type="button" data-action="open-drive-viewer" data-id="${escapeHtml(d.id)}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Abrir Visor Drive</button>
                   </div>
                 </div>
               </div>
-            `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-400">No hay entregables para los filtros actuales.</div>'}
+            `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-500 dark:text-slate-400">No hay entregables para los filtros actuales.</div>'}
           </div>
         </div>
       `;
@@ -2476,11 +3066,16 @@
 
     async function submitEditDoc(event) {
       event.preventDefault();
+      const rawUrl = document.getElementById('editDocUrl').value.trim();
+      if (rawUrl && !sanitizeHttpsUrl(rawUrl)) {
+        showToast('El enlace de Google Drive debe comenzar con https://', 'warning');
+        return;
+      }
       const btn = document.getElementById('submitEditDocBtn');
       btn.disabled = true;
       btn.textContent = 'Guardando...';
       const id = document.getElementById('editDocId').value;
-      const url = document.getElementById('editDocUrl').value.trim();
+      const url = rawUrl ? sanitizeHttpsUrl(rawUrl) : '';
       const payload = {
         id,
         cliente: document.getElementById('editDocCliente').value.trim(),
@@ -2521,7 +3116,12 @@
 
     async function submitCreateDoc(event) {
       event.preventDefault();
-      const url = document.getElementById('newDocUrl').value.trim();
+      const rawUrl = document.getElementById('newDocUrl').value.trim();
+      if (rawUrl && !sanitizeHttpsUrl(rawUrl)) {
+        showToast('El enlace de Google Drive debe comenzar con https://', 'warning');
+        return;
+      }
+      const url = rawUrl ? sanitizeHttpsUrl(rawUrl) : '';
       const payload = {
         cliente: document.getElementById('newDocCliente').value.trim(),
         proyecto: document.getElementById('newDocProyecto').value.trim(),
@@ -2536,7 +3136,13 @@
       try {
         const res = await postToAppsScript('createEntregable', payload);
         if (res.simulated) {
-          state.data.entregables.unshift({ id: `DOC-${String(state.data.entregables.length + 1).padStart(3, '0')}`, ...payload, estado: payload.estadoDoc, previewUrl: toDrivePreviewUrl(url), responsable: 'Christian Díaz (Founder & Principal)' });
+          state.data.entregables.unshift({
+            id: generateNextId(state.data.entregables, 'DOC'),
+            ...payload,
+            estado: payload.estadoDoc,
+            previewUrl: toDrivePreviewUrl(url),
+            responsable: 'Christian Díaz (Founder & Principal)'
+          });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         }
         closeCreateDocModal();
@@ -2572,18 +3178,18 @@
           <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 flex-wrap">
               ${estados.map(st => `
-                <button type="button" onclick="setCalendarioEstadoFilter('${escapeHtml(st)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.calendarioEstadoFilter === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
+                <button type="button" data-action="filter-cal-estado" data-value="${escapeHtml(st)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.calendarioEstadoFilter === st ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">
                   ${st || 'Todos'} (${st ? base.filter(x => x.estado.toLowerCase() === st.toLowerCase()).length : base.length})
                 </button>
               `).join('')}
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 p-1">
-                <button type="button" onclick="setCalendarioViewMode('agenda')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'agenda' ? 'bg-indigo-600 text-white' : 'text-slate-500'}">Cronograma</button>
-                <button type="button" onclick="setCalendarioViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-500'}">Tabla</button>
-                <button type="button" onclick="setCalendarioViewMode('roadmap')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'roadmap' ? 'bg-indigo-600 text-white' : 'text-slate-500'}">Roadmap / Journey</button>
+                <button type="button" data-action="set-cal-mode" data-mode="agenda" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'agenda' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Cronograma</button>
+                <button type="button" data-action="set-cal-mode" data-mode="table" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Tabla</button>
+                <button type="button" data-action="set-cal-mode" data-mode="roadmap" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.calendarioViewMode === 'roadmap' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}">Roadmap / Journey</button>
               </div>
-              <button type="button" onclick="openCreateHitoModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Agendar Hito</button>
+              <button type="button" data-action="open-create-hito" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Agendar Hito</button>
             </div>
           </div>
 
@@ -2592,19 +3198,19 @@
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800/70 pb-3.5">
                 <div class="space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-400">Mapa de Proceso &amp; Bifurcación</span>
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Mapa de Proceso &amp; Bifurcación</span>
                     <h3 class="text-base sm:text-lg font-extrabold">${state.filters.cliente ? escapeHtml(state.filters.cliente) : 'Selecciona un cliente'}</h3>
                   </div>
-                  <p class="text-xs text-slate-400">Nace en un contacto/lead único, avanza linealmente por interacciones comerciales y se bifurca por cada producto o entregable. Haz clic en fechas con múltiples eventos para expandir o contraer.</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Nace en un contacto/lead único, avanza linealmente por interacciones comerciales y se bifurca por cada producto o entregable. Haz clic en fechas con múltiples eventos para expandir o contraer.</p>
                 </div>
                 ${!state.filters.cliente ? `
                   <div class="flex items-center gap-1.5 flex-wrap">
                     ${Array.from(new Set(state.data.proyectos.map(p => p.cliente))).slice(0, 5).map(cli => `
-                      <button type="button" onclick="document.getElementById('filterCliente').value='${escapeHtml(cli)}';applyFilters();" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 text-[11px] font-semibold">${escapeHtml(cli)}</button>
+                      <button type="button" data-action="select-cliente" data-cliente="${escapeHtml(cli)}" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 text-[11px] font-semibold">${escapeHtml(cli)}</button>
                     `).join('')}
                   </div>
                 ` : `
-                  <div class="flex items-center gap-3 flex-wrap text-[11px] text-slate-400">
+                  <div class="flex items-center gap-3 flex-wrap text-[11px] text-slate-500 dark:text-slate-400">
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Lead / Contacto</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Mail</span>
                     <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>WhatsApp</span>
@@ -2619,7 +3225,7 @@
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
+                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
                     <th class="py-3 px-4">Fecha / Bloque</th>
                     <th class="py-3 px-4">Cliente / Proyecto</th>
                     <th class="py-3 px-4">Tipo</th>
@@ -2631,14 +3237,14 @@
                 <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800/70">
                   ${list.map(ev => `
                     <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td class="py-3 px-4 whitespace-nowrap font-mono"><div class="font-bold text-indigo-400">${escapeHtml(ev.fecha)}</div><div class="text-[11px] text-slate-400">${escapeHtml(ev.bloque)}</div></td>
-                      <td class="py-3 px-4"><div class="font-bold">${escapeHtml(ev.cliente)}</div><div class="text-[11px] text-slate-400">${escapeHtml(ev.proyecto)}</div></td>
+                      <td class="py-3 px-4 whitespace-nowrap font-mono"><div class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(ev.fecha)}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.bloque)}</div></td>
+                      <td class="py-3 px-4"><div class="font-bold">${escapeHtml(ev.cliente)}</div><div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.proyecto)}</div></td>
                       <td class="py-3 px-4 text-[11px]">${escapeHtml(ev.tipoEvento)}</td>
                       <td class="py-3 px-4 font-semibold">${escapeHtml(ev.titulo)}</td>
-                      <td class="py-3 px-4 text-[11px] text-slate-400">${escapeHtml(ev.ubicacion)}</td>
+                      <td class="py-3 px-4 text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.ubicacion)}</td>
                       <td class="py-3 px-4">${badgeEstado(ev.estado)}</td>
                     </tr>
-                  `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-400">Sin hitos programados.</td></tr>'}
+                  `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-500 dark:text-slate-400">Sin hitos programados.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -2647,18 +3253,18 @@
               ${list.map(ev => `
                 <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-2 text-xs">
                   <div class="flex items-center justify-between">
-                    <span class="font-mono font-bold text-indigo-400">${escapeHtml(ev.fecha)} · ${escapeHtml(ev.bloque)}</span>
+                    <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(ev.fecha)} · ${escapeHtml(ev.bloque)}</span>
                     ${badgeEstado(ev.estado)}
                   </div>
-                  <div class="text-[11px] font-semibold text-indigo-400">${escapeHtml(ev.tipoEvento)}</div>
+                  <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(ev.tipoEvento)}</div>
                   <h4 class="text-sm font-bold">${escapeHtml(ev.titulo)}</h4>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(ev.cliente)} ${ev.proyecto ? `· ${escapeHtml(ev.proyecto)}` : ''}</div>
-                  <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-400">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(ev.cliente)} ${ev.proyecto ? `· ${escapeHtml(ev.proyecto)}` : ''}</div>
+                  <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span>📍 ${escapeHtml(ev.ubicacion)}</span>
                     <span>${escapeHtml(ev.syncCalendar)}</span>
                   </div>
                 </div>
-              `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-400">Sin hitos agendados.</div>'}
+              `).join('') || '<div class="col-span-full py-10 text-center text-xs text-slate-500 dark:text-slate-400">Sin hitos agendados.</div>'}
             </div>
           `}
         </div>
@@ -3049,7 +3655,14 @@
       try {
         const res = await postToAppsScript('createHito', payload);
         if (res.simulated) {
-          state.data.calendario.unshift({ id: `cal_ev_${Date.now()}`, ...payload, estado: payload.estadoHito, notas: '', mapsUrl: '', syncCalendar: 'Programado' });
+          state.data.calendario.unshift({
+            id: generateNextId(state.data.calendario, 'HIT'),
+            ...payload,
+            estado: payload.estadoHito,
+            notas: '',
+            mapsUrl: '',
+            syncCalendar: 'Programado'
+          });
           localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(state.data));
         }
         closeCreateHitoModal();
@@ -3069,16 +3682,23 @@
       renderCurrentView();
     }
 
-    function renderFinanzasView() {
+    function getFilteredProyectosForFinanzas() {
       const baseList = state.data.proyectos.filter(p => matchesCommonFilters(p, `${p.id} ${p.cliente} ${p.iniciativa} ${p.estadoCobranza || ''} ${p.hitoFacturacion || ''}`));
-      const list = state.finanzasEstadoFilter ? baseList.filter(p => String(p.estadoCobranza || '').toLowerCase() === state.finanzasEstadoFilter.toLowerCase()) : baseList;
+      const list = state.finanzasEstadoFilter
+        ? baseList.filter(p => String(p.estadoCobranza || '').toLowerCase() === state.finanzasEstadoFilter.toLowerCase())
+        : baseList;
+      return { baseList, list };
+    }
+
+    function renderFinanzasView() {
+      const { baseList, list } = getFilteredProyectosForFinanzas();
 
       const totalComprometido = baseList.reduce((s, p) => s + parseCLP(p.honorarios), 0);
       const totalFacturado = baseList.reduce((s, p) => s + parseCLP(p.facturado), 0);
       const totalPagado = baseList.reduce((s, p) => s + parseCLP(p.pagado), 0);
       const porFacturar = Math.max(0, totalComprometido - totalFacturado);
       const facturadoPorPagar = Math.max(0, totalFacturado - totalPagado);
-      const flujoProyectado = baseList.reduce((s, p) => s + parseCLP(p.proximoPagoMonto), 0);
+      const flujoProyectado = list.reduce((s, p) => s + parseCLP(p.proximoPagoMonto), 0);
 
       const estadosCob = ['', 'Facturado x Pagar', 'Por Facturar', 'Al día', 'Pendiente Firma', 'Pagado Total'];
       const sortedByCashDate = [...list].sort((a, b) => String(a.fechaProximoPago || '9999-12-31').localeCompare(String(b.fechaProximoPago || '9999-12-31')));
@@ -3087,28 +3707,28 @@
         <div class="space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-slate-400">Honorarios Comprometidos</div>
+              <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Honorarios Comprometidos</div>
               <div class="text-xl font-bold mt-1.5">${formatCLP(totalComprometido)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${baseList.length} proyectos en vista</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-sky-500">Total Facturado</div>
-              <div class="text-xl font-bold mt-1.5 text-sky-500">${formatCLP(totalFacturado)}</div>
+              <div class="text-[11px] font-semibold uppercase text-sky-600 dark:text-sky-500">Total Facturado</div>
+              <div class="text-xl font-bold mt-1.5 text-sky-600 dark:text-sky-500">${formatCLP(totalFacturado)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${totalComprometido ? Math.round((totalFacturado / totalComprometido) * 100) : 0}% de lo comprometido</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-emerald-500">Total Pagado (Caja Real)</div>
-              <div class="text-xl font-bold mt-1.5 text-emerald-500">${formatCLP(totalPagado)}</div>
+              <div class="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-500">Total Pagado (Caja Real)</div>
+              <div class="text-xl font-bold mt-1.5 text-emerald-600 dark:text-emerald-500">${formatCLP(totalPagado)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${totalFacturado ? Math.round((totalPagado / totalFacturado) * 100) : 0}% recaudado s/ facturado</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-amber-500">Saldo por Facturar</div>
-              <div class="text-xl font-bold mt-1.5 text-amber-500">${formatCLP(porFacturar)}</div>
+              <div class="text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-500">Saldo por Facturar</div>
+              <div class="text-xl font-bold mt-1.5 text-amber-600 dark:text-amber-500">${formatCLP(porFacturar)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Comprometido − Facturado</div>
             </div>
             <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-4">
-              <div class="text-[11px] font-semibold uppercase text-rose-500">Facturado por Pagar</div>
-              <div class="text-xl font-bold mt-1.5 text-rose-500">${formatCLP(facturadoPorPagar)}</div>
+              <div class="text-[11px] font-semibold uppercase text-rose-600 dark:text-rose-500">Facturado por Pagar</div>
+              <div class="text-xl font-bold mt-1.5 text-rose-600 dark:text-rose-500">${formatCLP(facturadoPorPagar)}</div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Cuentas por cobrar activas</div>
             </div>
           </div>
@@ -3116,10 +3736,10 @@
           <div class="rounded-2xl bg-white dark:bg-[#111625] border border-slate-200/80 dark:border-slate-800/80 p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-500">Proyección de Flujo de Caja</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-500">Proyección de Flujo de Caja</span>
                 <h2 class="text-sm sm:text-base font-bold">Ingresos Estimados según Fecha de Próximo Pago</h2>
               </div>
-              <div class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+              <div class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-500">
                 Próximos cobros proyectados: <strong>${formatCLP(flujoProyectado)}</strong>
               </div>
             </div>
@@ -3137,7 +3757,7 @@
                   const active = state.finanzasEstadoFilter === est;
                   const label = est || 'Todos los estados';
                   const count = est ? baseList.filter(p => String(p.estadoCobranza || '').toLowerCase() === est.toLowerCase()).length : baseList.length;
-                  return `<button type="button" onclick="setFinanzasEstadoFilter('${escapeHtml(est)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">${escapeHtml(label)} (${count})</button>`;
+                  return `<button type="button" data-action="filter-fin-estado" data-value="${escapeHtml(est)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'}">${escapeHtml(label)} (${count})</button>`;
                 }).join('')}
               </div>
             </div>
@@ -3145,7 +3765,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
+                  <tr class="border-b border-slate-200/80 dark:border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-900/40">
                     <th class="py-3 px-4">Proyecto / Cliente</th>
                     <th class="py-3 px-4">Comprometido</th>
                     <th class="py-3 px-4">Facturado</th>
@@ -3169,35 +3789,35 @@
                       <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition">
                         <td class="py-3.5 px-4 max-w-xs">
                           <div class="flex items-center gap-1.5">
-                            <span class="font-mono font-bold text-indigo-500">${escapeHtml(p.id)}</span>
+                            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-500">${escapeHtml(p.id)}</span>
                             <span class="font-bold">${escapeHtml(p.cliente)}</span>
                           </div>
                           <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(p.iniciativa)}</div>
-                          ${p.hitoFacturacion ? `<div class="text-[10px] text-indigo-400 mt-0.5 truncate">Glosa: ${escapeHtml(p.hitoFacturacion)}</div>` : ''}
+                          ${p.hitoFacturacion ? `<div class="text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5 truncate">Glosa: ${escapeHtml(p.hitoFacturacion)}</div>` : ''}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap font-bold">${formatCLP(comp)}</td>
-                        <td class="py-3.5 px-4 whitespace-nowrap font-semibold text-sky-500">${formatCLP(fact)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-semibold text-sky-600 dark:text-sky-500">${formatCLP(fact)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                          <div class="font-bold text-emerald-500">${formatCLP(pag)}</div>
+                          <div class="font-bold text-emerald-600 dark:text-emerald-500">${formatCLP(pag)}</div>
                           <div class="w-16 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-1">
                             <div class="h-full bg-emerald-500 rounded-full" style="width:${pctPagado}%"></div>
                           </div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap space-y-0.5">
-                          <div class="text-[11px] text-amber-500 font-semibold">x Fact: ${formatCLP(xFact)}</div>
-                          <div class="text-[11px] text-rose-500 font-semibold">x Pagar: ${formatCLP(xPag)}</div>
+                          <div class="text-[11px] text-amber-600 dark:text-amber-500 font-semibold">x Fact: ${formatCLP(xFact)}</div>
+                          <div class="text-[11px] text-rose-600 dark:text-rose-500 font-semibold">x Pagar: ${formatCLP(xPag)}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                          <div class="font-mono font-bold text-indigo-500">${escapeHtml(p.fechaProximoPago || 'Por definir')}</div>
-                          <div class="font-bold text-emerald-500 mt-0.5">${formatCLP(p.proximoPagoMonto || 0)}</div>
+                          <div class="font-mono font-bold text-indigo-600 dark:text-indigo-500">${escapeHtml(p.fechaProximoPago || 'Por definir')}</div>
+                          <div class="font-bold text-emerald-600 dark:text-emerald-500 mt-0.5">${formatCLP(p.proximoPagoMonto || 0)}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">${badgeEstado(p.estadoCobranza || 'Por Facturar')}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-right">
-                          <button type="button" onclick="openEditFinanzasModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Registrar Pago / Hito</button>
+                          <button type="button" data-action="edit-finanzas" data-id="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Registrar Pago / Hito</button>
                         </td>
                       </tr>
                     `;
-                  }).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay proyectos para los filtros financieros seleccionados.</td></tr>'}
+                  }).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-500 dark:text-slate-400">No hay proyectos para los filtros financieros seleccionados.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -3211,9 +3831,9 @@
       if (!container || typeof d3 === 'undefined') return;
       container.innerHTML = '';
 
-      const baseList = state.data.proyectos.filter(p => matchesCommonFilters(p, `${p.id} ${p.cliente} ${p.iniciativa}`));
+      const { list } = getFilteredProyectosForFinanzas();
       const byMonth = {};
-      baseList.forEach(p => {
+      list.forEach(p => {
         const monto = parseCLP(p.proximoPagoMonto);
         if (!monto) return;
         const ym = String(p.fechaProximoPago || '').slice(0, 7) || 'Sin Fecha';
@@ -3224,12 +3844,12 @@
 
       const dataset = Object.values(byMonth).sort((a, b) => a.period.localeCompare(b.period));
       if (!dataset.length) {
-        container.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Sin fechas estimadas de próximo pago registradas.</div>';
+        container.innerHTML = '<div class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">Sin fechas estimadas de próximo pago registradas.</div>';
         return;
       }
 
       const isDark = document.documentElement.classList.contains('dark');
-      const axisColor = isDark ? '#94a3b8' : '#64748b';
+      const axisColor = isDark ? '#94a3b8' : '#475569';
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
       const width = Math.max(300, container.clientWidth || 760);
       const height = 210;
@@ -3307,8 +3927,146 @@
     }
 
     // =========================================================================
-    // ENRUTADOR PRINCIPAL E INICIALIZACIÓN
+    // DELEGACIÓN DE EVENTOS, MODALES (ESC / BACKDROP) Y ENRUTADOR
     // =========================================================================
+    const MODAL_CLOSE_ORDER = [
+      ['driveViewerModal', closeDriveViewer],
+      ['sendEmailModal', closeSendEmailModal],
+      ['sendWhatsAppModal', closeSendWhatsAppModal],
+      ['editFinanzasModal', closeEditFinanzasModal],
+      ['createHitoModal', closeCreateHitoModal],
+      ['editDocModal', closeEditDocModal],
+      ['createDocModal', closeCreateDocModal],
+      ['createComModal', closeCreateComModal],
+      ['editClienteModal', closeEditClienteModal],
+      ['createClienteModal', closeCreateClienteModal],
+      ['createProyectoModal', closeCreateProyectoModal],
+      ['configModal', closeConfigModal],
+      ['proyectoDrawer', closeProyectoDrawer]
+    ];
+
+    const MODAL_CLOSE_MAP = Object.fromEntries(MODAL_CLOSE_ORDER);
+
+    function handleDelegatedActionClick(event) {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+
+      switch (action) {
+        case 'navigate':
+          if (target.dataset.view) navigateTo(target.dataset.view);
+          break;
+        case 'set-dashboard-hitos-dias':
+          setDashboardHitosDias(target.dataset.value || 'all');
+          break;
+        case 'set-proyectos-mode':
+          setProyectosViewMode(target.dataset.mode || 'table');
+          break;
+        case 'open-create-proyecto':
+          openCreateProyectoModal();
+          break;
+        case 'open-proyecto-drawer':
+          openProyectoDrawer(target.dataset.id || '');
+          break;
+        case 'send-email':
+          openSendEmailModal(target.dataset.cliente || '', target.dataset.proyId || '', target.dataset.clienteId || '');
+          break;
+        case 'send-whatsapp':
+          openSendWhatsAppModal(target.dataset.cliente || '', target.dataset.proyId || '', target.dataset.clienteId || '');
+          break;
+        case 'open-create-cliente':
+          openCreateClienteModal();
+          break;
+        case 'edit-cliente':
+          openEditClienteModal(target.dataset.id || '');
+          break;
+        case 'filter-com-canal':
+          setComunicacionesCanalFilter(target.dataset.value || '');
+          break;
+        case 'open-create-com':
+          openCreateComModal();
+          break;
+        case 'filter-doc-estado':
+          setEntregablesEstadoFilter(target.dataset.value || '');
+          break;
+        case 'open-create-doc':
+          openCreateDocModal();
+          break;
+        case 'edit-doc':
+          openEditDocModal(target.dataset.id || '');
+          break;
+        case 'open-drive-viewer':
+          openDriveViewer(target.dataset.id || '');
+          break;
+        case 'filter-cal-estado':
+          setCalendarioEstadoFilter(target.dataset.value || '');
+          break;
+        case 'set-cal-mode':
+          setCalendarioViewMode(target.dataset.mode || 'agenda');
+          break;
+        case 'open-create-hito':
+          openCreateHitoModal();
+          break;
+        case 'select-cliente': {
+          const sel = document.getElementById('filterCliente');
+          if (sel) sel.value = target.dataset.cliente || '';
+          applyFilters();
+          break;
+        }
+        case 'filter-fin-estado':
+          setFinanzasEstadoFilter(target.dataset.value || '');
+          break;
+        case 'edit-finanzas':
+          openEditFinanzasModal(target.dataset.id || '');
+          break;
+      }
+    }
+
+    function setupGlobalEventListeners() {
+      const main = document.getElementById('mainContentArea');
+      if (main) {
+        main.addEventListener('click', handleDelegatedActionClick);
+        main.addEventListener('mousemove', (e) => {
+          const card = e.target.closest('[data-com-tooltip-id]');
+          if (card) {
+            showComHoverTooltip(e, card.dataset.comTooltipId);
+          } else if (state.currentView === 'comunicaciones') {
+            hideChartTooltip();
+          }
+        });
+        main.addEventListener('mouseleave', hideChartTooltip);
+      }
+
+      const drawerBody = document.getElementById('proyectoDrawerBody');
+      if (drawerBody) {
+        drawerBody.addEventListener('click', handleDelegatedActionClick);
+      }
+
+      // Cerrar modales o drawer al hacer clic en el fondo oscuro
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.matches && e.target.matches('[data-modal-backdrop]')) {
+          const closer = MODAL_CLOSE_MAP[e.target.id];
+          if (closer) closer();
+        }
+      });
+
+      // Cerrar el modal superior activo o la barra móvil con la tecla Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        for (const [id, closeFn] of MODAL_CLOSE_ORDER) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeFn();
+            return;
+          }
+        }
+        const backdrop = document.getElementById('mobileBackdrop');
+        if (backdrop && !backdrop.classList.contains('hidden')) {
+          closeMobileSidebar();
+        }
+      });
+    }
+
     function renderCurrentView() {
       const main = document.getElementById('mainContentArea');
       if (!main) return;
@@ -3345,17 +4103,21 @@
       }
     }
 
-    window.addEventListener('resize', () => {
+    const handleDebouncedResize = debounce(() => {
       if (state.currentView === 'dashboard') renderDashboardCharts();
       else if (state.currentView === 'finanzas') renderCashflowProjectionChart();
       else if (state.currentView === 'calendario' && state.calendarioViewMode === 'roadmap') renderClientRoadmapChart();
-    });
+    }, 180);
+
+    window.addEventListener('resize', handleDebouncedResize);
 
     window.onload = function () {
       initTheme();
       applySidebarState();
       updateSyncBadge();
       populateClientFilter();
+      populateResponsableFilter();
+      setupGlobalEventListeners();
       renderNavigation();
       renderCurrentView();
       if (state.scriptUrl) {
